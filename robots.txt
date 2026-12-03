@@ -1,3 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /owner.html
+
+Sitemap: https://hasema-vote.github.io/sitemap.xml
