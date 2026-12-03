@@ -48,7 +48,7 @@ function applyTheme() {
   document.documentElement.setAttribute('data-cmp-theme', dark ? 'dark' : 'light');
   document.documentElement.lang = lang();
   document.documentElement.dir = RTL.includes(lang()) ? 'rtl' : 'ltr';
-  document.title = t('title');
+  document.title = 'المقارنة الحاسمة - The Decisive Comparison';
 }
 
 async function loadMine() {
