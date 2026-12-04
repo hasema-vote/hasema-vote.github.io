@@ -3,13 +3,16 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { st
 const root = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { 'messi-ronaldo': 'ميسي × رونالدو', 'real-barca': 'ريال × برشلونة', 'ahly-zamalek': 'الأهلي × الزمالك', 'pubg-ff': 'ببجي × فري فاير', 'vanilla-choc': 'فانيليا × شوكولاتة' };
-const st = { session: null, stats: null, msg: '', cmps: [] };
+const st = { session: null, stats: null, msg: '', cmps: [], users: [], daily: [] };
+const fmtT = s => { try { return new Date(s).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return String(s); } };
+async function loadExtra() { const [u, d] = await Promise.all([sb.rpc('admin_users'), sb.rpc('admin_daily')]); st.users = (u.data || []).slice().reverse(); st.daily = d.data || []; }
 const SEC = { football: 'عالم الكورة', games: 'الألعاب', food: 'الأكل' };
 async function load() {
   const { data, error } = await sb.rpc('admin_stats');
   if (error) { st.stats = null; st.cmps = []; st.msg = 'غير مصرح لك بالدخول هنا.'; } else {
     st.stats = data; st.msg = '';
     const c = await sb.from('comparisons').select('*').order('section').order('pos'); st.cmps = c.data || [];
+    await loadExtra();
   }
   render();
 }
@@ -22,6 +25,11 @@ function render() {
   root.innerHTML = `<h1>لوحة المالك</h1><div class="auth-btns"><button class="btn ghost" id="refresh">تحديث</button><button class="btn ghost" id="logout">خروج</button></div>${st.msg ? `<p class="msg">${esc(st.msg)}</p>` : ''}${s ? `
   <div class="stats"><div class="stat"><span>المسجلين</span><b>${s.users}</b></div><div class="stat"><span>اللي صوّتوا</span><b>${s.voters}</b></div><div class="stat"><span>إجمالي الأصوات</span><b>${s.votes}</b></div></div>
   <table><thead><tr><th>المقارنة</th><th>أ</th><th>ب</th><th>الاتنين</th><th>ولا واحد</th><th>الكل</th></tr></thead><tbody>${Object.keys(NAMES).map(id => { const r = s.per.find(x => x.comparison_id === id) || { a: 0, b: 0, both: 0, none: 0, total: 0 }; return `<tr><td>${NAMES[id]}</td><td>${r.a}</td><td>${r.b}</td><td>${r.both}</td><td>${r.none}</td><td>${r.total}</td></tr>`; }).join('')}</tbody></table>
+  <div class="auth-btns"><button class="btn ghost" id="copyres">نسخ النتايج</button></div>
+  <h2>الحسابات (${st.users.length}) - الأحدث الأول</h2>
+  <table><thead><tr><th>الإيميل</th><th>الطريقة</th><th>وقت التسجيل</th><th>أصواته</th></tr></thead><tbody>${st.users.map(u => `<tr><td dir="ltr">${esc(u.email || '-')}</td><td>${esc(u.provider === 'google' ? 'جوجل' : 'إيميل')}</td><td>${esc(fmtT(u.created_at))}</td><td>${u.votes}</td></tr>`).join('')}</tbody></table>
+  <h2>الأصوات حسب اليوم</h2>
+  <table><thead><tr><th>اليوم</th><th>الأصوات</th><th>الناس</th></tr></thead><tbody>${st.daily.map(d => `<tr><td>${esc(d.day)}</td><td>${d.votes}</td><td>${d.voters}</td></tr>`).join('') || '<tr><td colspan="3">لسه مفيش</td></tr>'}</tbody></table>
   <h2>المحتوى</h2>
   ${st.cmps.map(c => `<div class="auth" style="margin-bottom:8px"><p><b>${esc(SEC[c.section])}</b> · ${c.builtin ? esc(NAMES[c.id] || c.id) : ''} ${c.published ? '✅ منشور' : '📝 مسودة (مش ظاهر للناس)'}</p>
     ${c.builtin ? '' : `<div class="auth-form"><input data-f="a_name" data-id="${esc(c.id)}" value="${esc(c.a_name || '')}" placeholder="الاسم الأحمر"><input data-f="b_name" data-id="${esc(c.id)}" value="${esc(c.b_name || '')}" placeholder="الاسم الأزرق"></div>`}
@@ -34,6 +42,7 @@ root.addEventListener('click', async e => {
   if (id === 'login') { const f = document.getElementById('f'); const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value }); if (error) { st.msg = 'الإيميل أو كلمة السر غلط.'; render(); } }
   if (id === 'logout') await sb.auth.signOut();
   if (id === 'refresh') load();
+  if (id === 'copyres' && st.stats) { const s = st.stats; const txt = ['المقارنة الحاسمة - النتايج', `المسجلين: ${s.users} | اللي صوّتوا: ${s.voters} | الأصوات: ${s.votes}`, ...Object.keys(NAMES).map(k => { const r = s.per.find(x => x.comparison_id === k) || { a: 0, b: 0, both: 0, none: 0 }; return `${NAMES[k]}: أحمر ${r.a} | أزرق ${r.b} | الاتنين ${r.both} | ولا واحد ${r.none}`; })].join('\n'); try { await navigator.clipboard.writeText(txt); st.msg = 'اتنسخت النتايج.'; } catch (err) { st.msg = 'المتصفح منع النسخ.'; } render(); }
   const b = e.target.closest('button');
   if (b && b.dataset.pub) { const { error } = await sb.from('comparisons').update({ published: b.dataset.to === 'true', updated_at: new Date().toISOString() }).eq('id', b.dataset.pub); st.msg = error ? 'مفيش صلاحية.' : (b.dataset.to === 'true' ? 'اتنشرت للناس.' : 'اتخبّت عن الناس.'); load(); return; }
   if (b && b.dataset.save) { const a = document.querySelector(`[data-f=a_name][data-id="${b.dataset.save}"]`).value.trim(), bb = document.querySelector(`[data-f=b_name][data-id="${b.dataset.save}"]`).value.trim(); const { error } = await sb.from('comparisons').update({ a_name: a, b_name: bb, updated_at: new Date().toISOString() }).eq('id', b.dataset.save); st.msg = error ? 'مفيش صلاحية.' : 'اتحفظت.'; load(); return; }
@@ -50,5 +59,5 @@ setInterval(async () => {
   if (document.hidden || !st.session || !st.stats) return;
   const a = document.activeElement; if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return;
   const { data, error } = await sb.rpc('admin_stats');
-  if (!error && JSON.stringify(data) !== JSON.stringify(st.stats)) { st.stats = data; render(); }
+  if (!error && JSON.stringify(data) !== JSON.stringify(st.stats)) { st.stats = data; await loadExtra(); render(); }
 }, 4000);
