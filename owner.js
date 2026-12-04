@@ -35,7 +35,7 @@ function render() {
     ${c.builtin ? '' : `<div class="auth-form"><input data-f="a_name" data-id="${esc(c.id)}" value="${esc(c.a_name || '')}" placeholder="الاسم الأحمر"><input data-f="b_name" data-id="${esc(c.id)}" value="${esc(c.b_name || '')}" placeholder="الاسم الأزرق"></div>`}
     <div class="auth-btns">${c.builtin ? '' : `<button class="btn ghost" data-save="${esc(c.id)}">حفظ المسودة</button>`}<button class="btn" data-pub="${esc(c.id)}" data-to="${!c.published}">${c.published ? 'إخفاء عن الناس' : 'نشر للناس'}</button>${c.builtin ? '' : `<button class="btn ghost" data-del="${esc(c.id)}">حذف</button>`}</div></div>`).join('')}
   <div class="auth"><p><b>مقارنة جديدة</b> (تتحفظ كمسودة، وتظهر للناس لما تضغط نشر)</p><div class="auth-form"><input id="n_a" placeholder="الاسم الأحمر"><input id="n_b" placeholder="الاسم الأزرق"></div><div class="auth-form"><select id="n_s" style="min-height:44px">${Object.keys(SEC).map(k => `<option value="${k}">${SEC[k]}</option>`).join('')}</select><button class="btn" id="n_add">أضف كمسودة</button></div></div>
-  <h2>إعادة التصويت</h2><div class="auth-btns"><button class="btn ghost" id="rmine">امسح أصواتي أنا</button><button class="btn ghost" id="rall">امسح كل الأصوات</button></div>` : ''}`;
+  <h2>إعادة التصويت</h2><div class="auth-btns"><button class="btn ghost" id="rmine">امسح أصواتي أنا</button></div>` : ''}`;
 }
 root.addEventListener('click', async e => {
   const id = e.target.id;
@@ -49,7 +49,6 @@ root.addEventListener('click', async e => {
   if (b && b.dataset.del && confirm('تحذف المقارنة دي؟ (أصواتها هتفضل في القاعدة)')) { const { error } = await sb.from('comparisons').delete().eq('id', b.dataset.del); st.msg = error ? 'مفيش صلاحية.' : 'اتحذفت.'; load(); return; }
   if (id === 'n_add') { const a = document.getElementById('n_a').value.trim(), bb = document.getElementById('n_b').value.trim(); if (!a || !bb) { st.msg = 'اكتب الاسمين.'; render(); return; } const sec = document.getElementById('n_s').value; const cid = 'c-' + Math.random().toString(36).slice(2, 10); const { error } = await sb.from('comparisons').insert({ id: cid, section: sec, pos: 100 + st.cmps.length, a_name: a, b_name: bb, builtin: false, published: false }); st.msg = error ? 'مفيش صلاحية.' : 'اتضافت كمسودة.'; load(); return; }
   if (id === 'rmine' && confirm('تمسح أصواتك إنت بس؟')) { const { error } = await sb.rpc('admin_reset_mine'); st.msg = error ? 'مفيش صلاحية.' : 'اتمسحت أصواتك.'; load(); }
-  if (id === 'rall' && prompt('ده هيمسح أصوات كل الناس ومينفعش يرجع. اكتب RESET للتأكيد') === 'RESET') { const { error } = await sb.rpc('admin_reset_all'); st.msg = error ? 'مفيش صلاحية.' : 'اتمسحت كل الأصوات.'; load(); }
 });
 sb.auth.onAuthStateChange((ev, session) => { st.session = session; setTimeout(() => { if (session) load(); else { st.stats = null; render(); } }, 0); });
 render();
