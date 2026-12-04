@@ -10,15 +10,16 @@ const cmpLabel = c => (c.builtin ? (NAMES[c.id] || c.id) : `${c.a_name || '؟'} 
 const secName = id => { const s = st.secs.find(x => x.id === id); return s ? s.name : (BUILTIN_SECS[id] || id); };
 async function loadExtra() { const [u, d] = await Promise.all([sb.rpc('admin_users'), sb.rpc('admin_daily')]); st.users = (u.data || []).slice().reverse(); st.daily = d.data || []; }
 async function loadSections() { const { data } = await sb.from('sections').select('*').order('pos'); st.secs = data || []; }
-async function load() {
+async function load(msg) {
   const { data, error } = await sb.rpc('admin_stats');
   if (error) { st.stats = null; st.cmps = []; st.msg = 'غير مصرح لك بالدخول هنا.'; } else {
-    st.stats = data; st.msg = '';
+    st.stats = data;
     const c = await sb.from('comparisons').select('*').order('section').order('pos'); st.cmps = c.data || [];
     await Promise.all([loadExtra(), loadSections()]);
     if (!st.secs.length) st.secs = Object.keys(BUILTIN_SECS).map((k, i) => ({ id: k, name: BUILTIN_SECS[k], pos: (i + 1) * 10, published: true }));
   }
   st.dirty = false;
+  if (typeof msg === 'string') st.msg = msg; else if (!error) st.msg = '';
   render();
 }
 
@@ -196,7 +197,7 @@ root.addEventListener('click', async e => {
     try { await navigator.clipboard.writeText(txt); st.msg = 'اتنسخت النتايج.'; } catch (err) { st.msg = 'المتصفح منع النسخ.'; } render();
   }
   const b = e.target.closest('button');
-  if (b && b.dataset.pub) { const { error } = await sb.from('comparisons').update({ published: b.dataset.to === 'true', updated_at: new Date().toISOString() }).eq('id', b.dataset.pub); st.msg = error ? 'مفيش صلاحية.' : (b.dataset.to === 'true' ? 'اتنشرت للناس.' : 'اتخبّت عن الناس.'); load(); return; }
+  if (b && b.dataset.pub) { const { error } = await sb.from('comparisons').update({ published: b.dataset.to === 'true', updated_at: new Date().toISOString() }).eq('id', b.dataset.pub); st.msg = error ? 'مفيش صلاحية.' : (b.dataset.to === 'true' ? 'اتنشرت للناس.' : 'اتخبّت عن الناس.'); load(st.msg); return; }
   if (b && b.dataset.save) {
     const cid = b.dataset.save;
     const a = document.querySelector(`[data-f=a_name][data-id="${cid}"]`).value.trim(), bb = document.querySelector(`[data-f=b_name][data-id="${cid}"]`).value.trim();
@@ -211,9 +212,9 @@ root.addEventListener('click', async e => {
       const { error } = await sb.from('comparisons').update(patch).eq('id', cid);
       st.busy = false; st.msg = error ? 'مفيش صلاحية.' : 'اتحفظت.';
     } catch (err) { st.busy = false; st.msg = err.message || 'حصلت مشكلة.'; }
-    load(); return;
+    load(st.msg); return;
   }
-  if (b && b.dataset.del && confirm('تحذف المقارنة دي؟ (أصواتها هتفضل في القاعدة)')) { const { error } = await sb.from('comparisons').delete().eq('id', b.dataset.del); st.msg = error ? 'مفيش صلاحية.' : 'اتحذفت.'; load(); return; }
+  if (b && b.dataset.del && confirm('تحذف المقارنة دي؟ (أصواتها هتفضل في القاعدة)')) { const { error } = await sb.from('comparisons').delete().eq('id', b.dataset.del); st.msg = error ? 'مفيش صلاحية.' : 'اتحذفت.'; load(st.msg); return; }
   if (id === 'n_add') {
     const a = document.getElementById('n_a').value.trim(), bb = document.getElementById('n_b').value.trim();
     if (!a || !bb) { st.msg = 'اكتب الاسمين.'; render(); return; }
@@ -233,7 +234,7 @@ root.addEventListener('click', async e => {
       const { error } = await sb.from('comparisons').insert(row);
       st.busy = false; st.msg = error ? 'مفيش صلاحية.' : 'اتضافت كمسودة. اضغط نشر للناس عشان تظهر.';
     } catch (err) { st.busy = false; st.msg = err.message || 'حصلت مشكلة.'; }
-    load(); return;
+    load(st.msg); return;
   }
   if (id === 'ns_add') {
     const nm0 = document.getElementById('ns_name').value.trim();
@@ -245,21 +246,21 @@ root.addEventListener('click', async e => {
     st.busy = true; st.msg = 'بيتضاف...'; render();
     const { error } = await sb.from('sections').insert({ id: sid, name: nm0, pos, published: true });
     st.busy = false; st.msg = error ? 'مفيش صلاحية.' : `اتضاف قسم "${nm0}". ظهر على الصفحة الرئيسية.`;
-    load(); return;
+    load(st.msg); return;
   }
   if (b && b.dataset.secsave) {
     const sid = b.dataset.secsave;
     const nm0 = document.querySelector(`[data-secn="${sid}"]`).value.trim();
     if (!nm0) { st.msg = 'اكتب اسم القسم.'; render(); return; }
     const { error } = await sb.from('sections').update({ name: nm0 }).eq('id', sid);
-    st.msg = error ? 'مفيش صلاحية.' : 'اتغير اسم القسم.'; load(); return;
+    st.msg = error ? 'مفيش صلاحية.' : 'اتغير اسم القسم.'; load(st.msg); return;
   }
   if (b && b.dataset.sectog) {
     const sid = b.dataset.sectog;
     const { error } = await sb.from('sections').update({ published: b.dataset.to === 'true' }).eq('id', sid);
-    st.msg = error ? 'مفيش صلاحية.' : (b.dataset.to === 'true' ? 'القسم ظهر للناس.' : 'القسم اتخبّى.'); load(); return;
+    st.msg = error ? 'مفيش صلاحية.' : (b.dataset.to === 'true' ? 'القسم ظهر للناس.' : 'القسم اتخبّى.'); load(st.msg); return;
   }
-  if (id === 'rmine' && confirm('تمسح أصواتك إنت بس؟')) { const { error } = await sb.rpc('admin_reset_mine'); st.msg = error ? 'مفيش صلاحية.' : 'اتمسحت أصواتك.'; load(); }
+  if (id === 'rmine' && confirm('تمسح أصواتك إنت بس؟')) { const { error } = await sb.rpc('admin_reset_mine'); st.msg = error ? 'مفيش صلاحية.' : 'اتمسحت أصواتك.'; load(st.msg); }
 });
 sb.auth.onAuthStateChange((ev, session) => { st.session = session; setTimeout(() => { if (session) load(); else { st.stats = null; render(); } }, 0); });
 render();
