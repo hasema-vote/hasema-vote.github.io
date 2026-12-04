@@ -39,6 +39,17 @@ async function loadComparisons() {
   const { data, error } = await sb.from('comparisons').select('id,section,pos,a_name,b_name,a_img,b_img,builtin,published').eq('published', true);
   if (!error && data) applyRows(data);
 }
+let imgCredits = [];
+async function loadImageCredits() {
+  const { data, error } = await sb.from('comparisons').select('id,a_name,b_name,a_img,a_img_src,a_img_credit,b_img,b_img_src,b_img_credit').eq('published', true);
+  if (!error && data) imgCredits = data.filter(r => r.a_img || r.b_img);
+}
+const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return 'link'; } };
+function imageCredits() {
+  if (!imgCredits.length) return '';
+  const line = (tone, name, src, credit) => `<p class="cred-line"><strong>${esc(name || '')} (${tone}):</strong> ${esc(t('credSrc'))} ${src ? `<a href="${esc(src)}" rel="noopener">${esc(hostOf(src))}</a>` : '<span>غير مسجل / not recorded</span>'} · ${esc(t('credLic'))} ${credit ? esc(credit) : '<span>غير مسجل / not recorded</span>'}</p>`;
+  return `<h2>صور المقارنات / Comparison images</h2>${imgCredits.map(r => [r.a_img ? line('أحمر', r.a_name, r.a_img_src, r.a_img_credit) : '', r.b_img ? line('أزرق', r.b_name, r.b_img_src, r.b_img_credit) : ''].join('')).join('')}`;
+}
 
 const st = {
   session: null, mine: {}, pending: {}, results: {}, busy: false, authMsg: '', saveMsg: {},
@@ -122,7 +133,7 @@ function authBox() {
 }
 function creditsPage() {
   const allMarks = [L('https://en.wikipedia.org/wiki/File:Real_Madrid_CF.svg', 'Real Madrid'), L('https://en.wikipedia.org/wiki/File:FC_Barcelona_(crest).svg', 'Barcelona'), L('https://en.wikipedia.org/wiki/File:Al_Ahly_SC_logo.svg', 'Al Ahly'), L('https://en.wikipedia.org/wiki/File:Zamalek_SC_logo.svg', 'Zamalek'), L('https://commons.wikimedia.org/wiki/File:PUBG_Mobile_simple_logo_black.png', 'PUBG Mobile'), L('https://en.wikipedia.org/wiki/File:Free_Fire_New_Logo.svg', 'Free Fire')];
-  return `<p><a href="#/">&larr; ${t('title')}</a></p><h1>حقوق الصور / Photo credits</h1>${credits()}<p class="cred-line">${t('marks')} ${allMarks.join(' · ')}</p>`;
+  return `<p><a href="#/">&larr; ${t('title')}</a></p><h1>حقوق الصور / Photo credits</h1>${credits()}${imageCredits()}<p class="cred-line">${t('marks')} ${allMarks.join(' · ')}</p>`;
 }
 function render() {
   applyTheme();
@@ -190,7 +201,7 @@ sb.auth.onAuthStateChange((ev, session) => {
   const was = st.session && st.session.user.id; st.session = session;
   if (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(async () => { if ((session && session.user.id) !== was || ev === 'INITIAL_SESSION') { st.pending = {}; st.authMsg = ''; await loadMine(); } render(); }, 0);
 });
-loadSections().then(loadComparisons).then(render).catch(() => render());
+loadSections().then(loadComparisons).then(loadImageCredits).then(render).catch(() => render());
 render();
 
 // live results: poll counts only (no personal data) while the tab is visible
