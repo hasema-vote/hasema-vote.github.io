@@ -3,6 +3,15 @@ import { LANGS, FLAG, NATIVE, RTL, S, detect, fmt, NAMES } from './i18n.js';
 import './extra.js';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const DID_KEY = 'did.v1';
+const did = (() => {
+  try { const k = localStorage.getItem(DID_KEY); if (k) return k; } catch (e) {}
+  const gen = () => (crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16); });
+  const v = gen();
+  try { localStorage.setItem(DID_KEY, v); } catch (e) {}
+  return v;
+})();
+sb.rpc('track_visit', { p_device: did }).catch(() => {});
 const root = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -73,13 +82,17 @@ function applyTheme() {
 
 async function loadMine() {
   st.mine = {}; st.results = {};
-  if (!st.session) return;
-  const { data } = await sb.from('votes').select('comparison_id,choice');
-  (data || []).forEach(r => { st.mine[r.comparison_id] = r.choice; });
+  if (st.session) {
+    const { data } = await sb.from('votes').select('comparison_id,choice');
+    (data || []).forEach(r => { st.mine[r.comparison_id] = r.choice; });
+  } else {
+    const { data } = await sb.rpc('guest_votes', { p_device: did });
+    (data || []).forEach(r => { st.mine[r.comparison_id] = r.choice; });
+  }
   await Promise.all(Object.keys(st.mine).map(loadResult));
 }
 async function loadResult(cid) {
-  const { data, error } = await sb.rpc('get_results', { cid });
+  const { data, error } = await sb.rpc('get_results', { cid, p_device: did });
   if (!error && data) { const o = { a: 0, b: 0, both: 0, none: 0 }; data.forEach(r => { o[r.choice] = Number(r.n); }); st.results[cid] = o; }
 }
 
@@ -106,7 +119,7 @@ function compare(c) {
     <div class="cmp-extra">${btn('both', 'cmp-pill', t('both'))}${btn('none', 'cmp-pill', t('neither'))}</div>
     ${(!locked && st.pending[c.id]) ? `<div class="cmp-confirm"><button type="button" class="btn" data-confirm="${c.id}"${st.busy ? ' disabled' : ''}>${t('confirm')}</button></div>` : ''}
     ${st.saveMsg[c.id] ? `<p class="msg" role="alert">${esc(st.saveMsg[c.id])}</p>` : ''}
-    ${locked ? `<p class="cmp-done" role="status">${esc(t('locked', { label }))}</p>${res}` : ''}
+    ${locked ? `<p class="cmp-done" role="status">${esc(st.session ? t('locked', { label }) : t('lockedDevice', { label }))}</p>${res}` : ''}
   </section>`;
 }
 function credits() {
@@ -123,7 +136,7 @@ function marks(to) {
 function authBox() {
   if (st.session) return `<div class="auth"><p>${esc(t('signedAs', { email: st.session.user.email }))}</p><div class="auth-btns"><button type="button" class="btn ghost" data-act="logout">${t('logout')}</button></div></div>`;
   return `<div class="auth" id="auth"><p>${t('notice')}</p>
-<div class="auth-btns"><button type="button" class="btn gbtn" data-act="google" style="background:#fff;color:#222;border:2px solid #cfd5df"${st.busy ? ' disabled' : ''}><b style="color:#4285f4">G</b> الدخول بجوجل</button></div><p class="note">— أو —</p>
+<div class="auth-btns"><button type="button" class="btn gbtn" data-act="google" style="background:#fff;color:#222;border:2px solid #cfd5df"${st.busy ? ' disabled' : ''}><b style="color:#4285f4">G</b> الدخول بجوجل</button></div><p class="note">${esc(t('guestNote'))}</p><p class="note">${esc(t('guestIntro'))}</p><p class="note">— أو —</p>
     <form class="auth-form" data-act="login-form" novalidate>
       <input type="email" name="email" autocomplete="email" placeholder="${esc(t('email'))}" aria-label="${esc(t('email'))}" value="${esc(st.email)}" dir="ltr">
       <input type="password" name="password" autocomplete="current-password" placeholder="${esc(t('password'))}" aria-label="${esc(t('password'))}" dir="ltr">
@@ -182,12 +195,19 @@ root.addEventListener('click', async e => {
   if (b.dataset.theme) { st.theme = b.dataset.theme; localStorage.setItem('theme.v1', st.theme); return render(); }
   if (b.dataset.pick) {
     const [cid, k] = b.dataset.pick.split('|');
-    if (!st.session) { st.authMsg = t('needLogin'); render(); const a = document.getElementById('auth'); if (a) a.scrollIntoView({ block: 'center' }); return; }
     if (st.mine[cid]) return; st.pending[cid] = k; delete st.saveMsg[cid]; return render();
   }
   if (b.dataset.confirm) {
-    const cid = b.dataset.confirm, choice = st.pending[cid]; if (!choice || !st.session) return;
+    const cid = b.dataset.confirm, choice = st.pending[cid]; if (!choice) return;
     st.busy = true; render();
+    if (!st.session) {
+      const { data: res, error } = await sb.rpc('guest_vote', { p_cid: cid, p_choice: choice, p_device: did });
+      st.busy = false;
+      if (error || res === 'bad') { st.saveMsg[cid] = t('errSave'); return render(); }
+      if (res === 'capped') { st.saveMsg[cid] = t('errCap'); return render(); }
+      if (res === 'dup') { delete st.pending[cid]; await loadMine(); return render(); }
+      st.mine[cid] = choice; delete st.pending[cid]; await loadResult(cid); return render();
+    }
     const { error } = await sb.from('votes').insert({ comparison_id: cid, choice });
     st.busy = false;
     if (error && error.code !== '23505') { st.saveMsg[cid] = t('errSave'); return render(); }
