@@ -111,8 +111,13 @@ function authBox() {
     <div class="auth-btns"><button type="button" class="btn" data-act="login"${st.busy ? ' disabled' : ''}>${t('login')}</button><button type="button" class="btn ghost" data-act="signup"${st.busy ? ' disabled' : ''}>${t('signup')}</button></div>
     ${st.authMsg ? `<p class="msg" role="alert">${esc(st.authMsg)}</p>` : ''}<p class="note">${t('privacy')} <a href="privacy.html">سياسة الخصوصية / Privacy</a></p></div>`;
 }
+function creditsPage() {
+  const allMarks = [L('https://en.wikipedia.org/wiki/File:Real_Madrid_CF.svg', 'Real Madrid'), L('https://en.wikipedia.org/wiki/File:FC_Barcelona_(crest).svg', 'Barcelona'), L('https://en.wikipedia.org/wiki/File:Al_Ahly_SC_logo.svg', 'Al Ahly'), L('https://en.wikipedia.org/wiki/File:Zamalek_SC_logo.svg', 'Zamalek'), L('https://commons.wikimedia.org/wiki/File:PUBG_Mobile_simple_logo_black.png', 'PUBG Mobile'), L('https://en.wikipedia.org/wiki/File:Free_Fire_New_Logo.svg', 'Free Fire')];
+  return `<p><a href="#/">&larr; ${t('title')}</a></p><h1>حقوق الصور / Photo credits</h1>${credits()}<p class="cred-line">${t('marks')} ${allMarks.join(' · ')}</p>`;
+}
 function render() {
   applyTheme();
+  if (location.hash === '#/credits') { root.innerHTML = creditsPage(); return; }
   const r = route();
   const cur = lang();
   const active = document.activeElement && document.activeElement.name;
@@ -127,7 +132,7 @@ function render() {
   ${st.langOpen ? `<div class="cmp-langs" role="group" aria-label="${t('language')}">${LANGS.map(k => `<button type="button" data-lang="${k}" lang="${k}" dir="${RTL.includes(k) ? 'rtl' : 'ltr'}" aria-pressed="${cur === k}" class="${cur === k ? 'is-on' : ''}"><span class="cmp-flag" aria-hidden="true">${FLAG[k]}</span><span>${NATIVE[k]}</span></button>`).join('')}</div>` : ''}
   ${authBox()}
   <h2>${t(r.key)}</h2><div class="cmp-list">${(sections[r.key] || []).map(compare).join('')}</div>
-  ${r.to === '/' ? credits() : ''}${marks(r.to)}`;
+  <footer class="cred"><p class="cred-line"><a href="#/credits">حقوق الصور / Photo credits</a></p></footer>`;
   if (active) { const el = root.querySelector(`[name="${active}"]`); if (el) el.focus(); }
 }
 
