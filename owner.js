@@ -75,14 +75,20 @@ function render() {
   <h2>المحتوى</h2>
   ${st.secs.map(sec => { const list = bySec[sec.id] || []; return `<h3 style="margin:14px 0 6px">${esc(sec.name)}${sec.published ? '' : ' (مخفي)'}</h3>${list.length ? list.map(c => `<div class="auth" style="margin-bottom:8px"><p><b>${c.builtin ? esc(cmpLabel(c)) : ''}</b> ${c.published ? '✅ منشور' : '📝 مسودة (مش ظاهر للناس)'}</p>
     ${c.builtin ? '' : `<div class="auth-form" style="align-items:center;gap:10px">${thumb(c.a_img, c.a_name)}${thumb(c.b_img, c.b_name)}<input data-f="a_name" data-id="${esc(c.id)}" value="${esc(c.a_name || '')}" placeholder="الاسم الأحمر"><input data-f="b_name" data-id="${esc(c.id)}" value="${esc(c.b_name || '')}" placeholder="الاسم الأزرق"></div>
-    <div class="auth-form"><label style="flex:1;font-size:13px">صورة أحمر<br><input type="file" data-ia="${esc(c.id)}" accept="image/jpeg,image/png,image/webp" style="width:100%"></label><label style="flex:1;font-size:13px">صورة أزرق<br><input type="file" data-ib="${esc(c.id)}" accept="image/jpeg,image/png,image/webp" style="width:100%"></label></div>`}
+    <div class="auth-form"><label style="flex:1;font-size:13px">صورة أحمر<br><input type="file" data-ia="${esc(c.id)}" accept="image/jpeg,image/png,image/webp" style="width:100%"></label><label style="flex:1;font-size:13px">صورة أزرق<br><input type="file" data-ib="${esc(c.id)}" accept="image/jpeg,image/png,image/webp" style="width:100%"></label></div>
+    <div class="auth-form"><input data-f="a_img_src" data-id="${esc(c.id)}" value="${esc(c.a_img_src || '')}" placeholder="لينك مصدر صورة الأحمر" dir="ltr"><input data-f="a_img_credit" data-id="${esc(c.id)}" value="${esc(c.a_img_credit || '')}" placeholder="حقوق/ترخيص صورة الأحمر"></div>
+    <div class="auth-form"><input data-f="b_img_src" data-id="${esc(c.id)}" value="${esc(c.b_img_src || '')}" placeholder="لينك مصدر صورة الأزرق" dir="ltr"><input data-f="b_img_credit" data-id="${esc(c.id)}" value="${esc(c.b_img_credit || '')}" placeholder="حقوق/ترخيص صورة الأزرق"></div>
+    ${(c.a_img && !(c.a_img_src || c.a_img_credit)) || (c.b_img && !(c.b_img_src || c.b_img_credit)) ? '<p class="msg">⚠️ فيه صورة من غير مصدر/حقوق. اكتبهم عشان يظهروا في صفحة حقوق الصور.</p>' : ''}`}
     <div class="auth-btns">${c.builtin ? '' : `<button class="btn ghost" data-save="${esc(c.id)}"${st.busy ? ' disabled' : ''}>حفظ المسودة</button>`}<button class="btn" data-pub="${esc(c.id)}" data-to="${!c.published}">${c.published ? 'إخفاء عن الناس' : 'نشر للناس'}</button>${c.builtin ? '' : `<button class="btn ghost" data-del="${esc(c.id)}">حذف</button>`}</div></div>`).join('') : '<p class="note">مفيش مقارنات في القسم ده لسه.</p>'}`; }).join('')}
 
   <div class="auth"><p><b>مقارنة جديدة</b> (تتحفظ كمسودة، وتظهر للناس لما تضغط نشر)</p>
     <div class="auth-form"><input id="n_a" placeholder="الاسم الأحمر"><input id="n_b" placeholder="الاسم الأزرق"></div>
     <div class="auth-form"><label style="flex:1;font-size:13px">صورة أحمر (اختياري)<br><input type="file" id="n_ia" accept="image/jpeg,image/png,image/webp" style="width:100%"></label><label style="flex:1;font-size:13px">صورة أزرق (اختياري)<br><input type="file" id="n_ib" accept="image/jpeg,image/png,image/webp" style="width:100%"></label></div>
+    <div class="auth-form"><input id="n_asrc" placeholder="لينك مصدر صورة الأحمر (اختياري)" dir="ltr"><input id="n_acred" placeholder="حقوق/ترخيص صورة الأحمر (اختياري)"></div>
+    <div class="auth-form"><input id="n_bsrc" placeholder="لينك مصدر صورة الأزرق (اختياري)" dir="ltr"><input id="n_bcred" placeholder="حقوق/ترخيص صورة الأزرق (اختياري)"></div>
     <div class="auth-form"><select id="n_s" style="min-height:44px">${st.secs.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select><button class="btn" id="n_add"${st.busy ? ' disabled' : ''}>أضف كمسودة</button></div>
-    <p class="note">الصور بتتصغّر وبتتحوّل JPG تلقائي قبل الرفع (أقصى 1000 بكسل). أقصى حجم للصورة الأصلية 8 ميجا. JPG أو PNG أو WebP بس.</p></div>
+    <p class="note">الصور بتتصغّر وبتتحوّل JPG تلقائي قبل الرفع (أقصى 1000 بكسل). أقصى حجم للصورة الأصلية 8 ميجا. JPG أو PNG أو WebP بس.</p>
+    <p class="note">أحسن حاجة تستخدم صور من ويكيميديا كومونز (Wikimedia Commons) أو صور انت مصوّرها، وتكتب لينك المصدر والحقوق. أي صورة ترفعها بتظهر تلقائي في صفحة «حقوق الصور» مع المصدر والحقوق اللي تكتبهم.</p></div>
 
   <h2>إعادة التصويت</h2><div class="auth-btns"><button class="btn ghost" id="rmine">امسح أصواتي أنا</button></div>` : ''}`;
 }
@@ -109,6 +115,7 @@ root.addEventListener('click', async e => {
     const a = document.querySelector(`[data-f=a_name][data-id="${cid}"]`).value.trim(), bb = document.querySelector(`[data-f=b_name][data-id="${cid}"]`).value.trim();
     if (!a || !bb) { st.msg = 'اكتب الاسمين.'; render(); return; }
     const patch = { a_name: a, b_name: bb, updated_at: new Date().toISOString() };
+    ['a_img_src', 'a_img_credit', 'b_img_src', 'b_img_credit'].forEach(k => { const el = document.querySelector(`[data-f=${k}][data-id="${cid}"]`); if (el) patch[k] = el.value.trim() || null; });
     const fa = document.querySelector(`[data-ia="${cid}"]`), fb = document.querySelector(`[data-ib="${cid}"]`);
     st.busy = true; st.msg = 'بيتحفظ...'; render();
     try {
@@ -125,10 +132,15 @@ root.addEventListener('click', async e => {
     if (!a || !bb) { st.msg = 'اكتب الاسمين.'; render(); return; }
     const sec = document.getElementById('n_s').value;
     const ia = document.getElementById('n_ia'), ib = document.getElementById('n_ib');
+    const g = k => (document.getElementById(k) || { value: '' }).value.trim();
+    const aSrc = g('n_asrc'), aCred = g('n_acred'), bSrc = g('n_bsrc'), bCred = g('n_bcred');
+    const hasA = !!(ia && ia.files && ia.files[0]), hasB = !!(ib && ib.files && ib.files[0]);
+    const missing = (hasA && !aSrc && !aCred) || (hasB && !bSrc && !bCred);
+    if (missing && !confirm('انت رافع صورة من غير لينك مصدر ولا حقوق. الصورة هتظهر في صفحة «حقوق الصور» من غير مصدر. تكمل كده؟')) { st.msg = 'اتلغى. اكتب لينك المصدر والحقوق الأول.'; render(); return; }
     const cid = 'c-' + Math.random().toString(36).slice(2, 10);
     st.busy = true; st.msg = 'بيتحفظ...'; render();
     try {
-      const row = { id: cid, section: sec, pos: 100 + st.cmps.filter(c => c.section === sec).length, a_name: a, b_name: bb, builtin: false, published: false };
+      const row = { id: cid, section: sec, pos: 100 + st.cmps.filter(c => c.section === sec).length, a_name: a, b_name: bb, builtin: false, published: false, a_img_src: aSrc || null, a_img_credit: aCred || null, b_img_src: bSrc || null, b_img_credit: bCred || null };
       if (ia && ia.files && ia.files[0]) row.a_img = await putImg(ia.files[0]);
       if (ib && ib.files && ib.files[0]) row.b_img = await putImg(ib.files[0]);
       const { error } = await sb.from('comparisons').insert(row);
