@@ -149,7 +149,7 @@ async function doAuth(kind) {
 }
 root.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.act === 'google') { const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }); if (error) { st.authMsg = errText(error); render(); } return; }
+  if (b.dataset.act === 'google') { const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } }); if (error) { st.authMsg = errText(error); render(); } return; }
   if (b.dataset.act === 'login' || b.dataset.act === 'signup') return doAuth(b.dataset.act);
   if (b.dataset.act === 'logout') { await sb.auth.signOut(); return; }
   if (b.dataset.act === 'lang') { st.langOpen = !st.langOpen; return render(); }
