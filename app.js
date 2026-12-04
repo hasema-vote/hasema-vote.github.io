@@ -103,12 +103,13 @@ function marks(to) {
 function authBox() {
   if (st.session) return `<div class="auth"><p>${esc(t('signedAs', { email: st.session.user.email }))}</p><div class="auth-btns"><button type="button" class="btn ghost" data-act="logout">${t('logout')}</button></div></div>`;
   return `<div class="auth" id="auth"><p>${t('notice')}</p>
+<div class="auth-btns"><button type="button" class="btn gbtn" data-act="google" style="background:#fff;color:#222;border:2px solid #cfd5df"${st.busy ? ' disabled' : ''}><b style="color:#4285f4">G</b> الدخول بجوجل</button></div><p class="note">— أو —</p>
     <form class="auth-form" data-act="login-form" novalidate>
       <input type="email" name="email" autocomplete="email" placeholder="${esc(t('email'))}" aria-label="${esc(t('email'))}" value="${esc(st.email)}" dir="ltr">
       <input type="password" name="password" autocomplete="current-password" placeholder="${esc(t('password'))}" aria-label="${esc(t('password'))}" dir="ltr">
     </form>
     <div class="auth-btns"><button type="button" class="btn" data-act="login"${st.busy ? ' disabled' : ''}>${t('login')}</button><button type="button" class="btn ghost" data-act="signup"${st.busy ? ' disabled' : ''}>${t('signup')}</button></div>
-    ${st.authMsg ? `<p class="msg" role="alert">${esc(st.authMsg)}</p>` : ''}<p class="note">${t('privacy')}</p></div>`;
+    ${st.authMsg ? `<p class="msg" role="alert">${esc(st.authMsg)}</p>` : ''}<p class="note">${t('privacy')} <a href="privacy.html">سياسة الخصوصية / Privacy</a></p></div>`;
 }
 function render() {
   applyTheme();
@@ -148,6 +149,7 @@ async function doAuth(kind) {
 }
 root.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.act === 'google') { const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } }); if (error) { st.authMsg = errText(error); render(); } return; }
   if (b.dataset.act === 'login' || b.dataset.act === 'signup') return doAuth(b.dataset.act);
   if (b.dataset.act === 'logout') { await sb.auth.signOut(); return; }
   if (b.dataset.act === 'lang') { st.langOpen = !st.langOpen; return render(); }
