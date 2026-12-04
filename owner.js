@@ -4,11 +4,11 @@ const root = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { 'messi-ronaldo': 'ميسي × رونالدو', 'real-barca': 'ريال × برشلونة', 'ahly-zamalek': 'الأهلي × الزمالك', 'pubg-ff': 'ببجي × فري فاير', 'vanilla-choc': 'فانيليا × شوكولاتة' };
 const BUILTIN_SECS = { football: 'عالم الكورة', games: 'الألعاب', food: 'الأكل' };
-const st = { session: null, stats: null, msg: '', cmps: [], users: [], daily: [], visits: [], secs: [], dirty: false, busy: false };
+const st = { fb: [], session: null, stats: null, msg: '', cmps: [], users: [], daily: [], visits: [], secs: [], dirty: false, busy: false };
 const fmtT = s => { try { return new Date(s).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return String(s); } };
 const cmpLabel = c => (c.builtin ? (NAMES[c.id] || c.id) : `${c.a_name || '؟'} × ${c.b_name || '؟'}`);
 const secName = id => { const s = st.secs.find(x => x.id === id); return s ? s.name : (BUILTIN_SECS[id] || id); };
-async function loadExtra() { const [u, d, v] = await Promise.all([sb.rpc('admin_users'), sb.rpc('admin_daily'), sb.rpc('admin_visits')]); st.users = (u.data || []).slice().reverse(); st.daily = d.data || []; st.visits = v.data || []; }
+async function loadExtra() { const [u, d, v, fbr] = await Promise.all([sb.rpc('admin_users'), sb.rpc('admin_daily'), sb.rpc('admin_visits'), sb.rpc('admin_feedback')]); st.fb = (fbr && fbr.data) || []; st.users = (u.data || []).slice().reverse(); st.daily = d.data || []; st.visits = v.data || []; }
 async function loadSections() { const { data } = await sb.from('sections').select('*').order('pos'); st.secs = data || []; }
 async function load(msg) {
   const { data, error } = await sb.rpc('admin_stats');
@@ -144,6 +144,9 @@ function render() {
   <h2>زيارات الموقع</h2>
   <p class="note">عدد فتحات الصفحة والزوار المختلفين (كل متصفح بيتحسب مرة في اليوم). مفيش أسماء ولا بيانات شخصية.</p>
   <table><thead><tr><th>اليوم</th><th>الزيارات</th><th>أجهزة مختلفة</th></tr></thead><tbody>${st.visits.map(v => `<tr><td>${esc(v.day)}</td><td>${v.visits}</td><td>${v.devices}</td></tr>`).join('') || '<tr><td colspan="3">لسه مفيش</td></tr>'}</tbody></table>
+
+  <h2>رسائل الدعم (${st.fb.length})</h2>
+  ${st.fb.length ? `<table><thead><tr><th>الوقت</th><th>النوع</th><th>الاختيار</th><th>الوصف</th></tr></thead><tbody>${st.fb.map(m => `<tr><td>${esc(fmtT(m.created_at))}</td><td>${m.kind === 'idea' ? 'اقتراح' : 'مشكلة'}</td><td>${esc(({ feature: 'إضافة ميزة', improve: 'تحسين', login: 'تسجيل الدخول', vote: 'التصويت', other: 'شيء آخر' })[m.category] || m.category)}</td><td>${esc(m.message || '-')}</td></tr>`).join('')}</tbody></table>` : '<p class="note">لسه مفيش رسائل.</p>'}
 
   <h2>الأقسام</h2>
   ${st.secs.map(sec => { const builtin = !!BUILTIN_SECS[sec.id]; return `<div class="auth" style="margin-bottom:8px"><p><b>${esc(sec.name)}</b> · ${sec.published ? '✅ ظاهر للناس' : '📝 مخفي'}</p>

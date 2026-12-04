@@ -2,6 +2,7 @@ import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { LANGS, FLAG, NATIVE, RTL, S, detect, fmt, NAMES } from './i18n.js';
 import './extra.js';
 import './nav-i18n.js';
+import './support-i18n.js';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const DID_KEY = 'did.v1';
@@ -80,6 +81,10 @@ function parseRoute() {
   if (h === '/sections') return { name: 'sections' };
   if (h === '/me') return { name: 'me' };
   if (h === '/account') return { name: 'account' };
+  if (h === '/support') return { name: 'support' };
+  if (h === '/support/idea') return { name: 'sform', kind: 'idea' };
+  if (h === '/support/problem') return { name: 'sform', kind: 'problem' };
+  if (h === '/support/faq') return { name: 'faq' };
   let m = h.match(/^\/s\/([^/]+)$/); if (m) return { name: 'section', id: decodeURIComponent(m[1]) };
   m = h.match(/^\/c\/([^/]+)$/); if (m) return { name: 'cmp', id: decodeURIComponent(m[1]) };
   if (h === '/' || h === '') return { name: 'home' };
@@ -181,11 +186,12 @@ const ICONS = {
   home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
   sections: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   me: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a3 3 0 0 0 3 4M17 6h2.5a3 3 0 0 1-3 4"/><path d="M12 14v3.5M8.5 20h7M9.5 17.5h5"/>',
+  support: '<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2.5-5 2.5"/>',
   account: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>',
 };
 const icon = k => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
 function botbar(active) {
-  const items = [['home', '/', 'navHome'], ['sections', '/sections', 'navSections'], ['me', '/me', 'navResults'], ['account', '/account', 'navAccount']];
+  const items = [['home', '/', 'navHome'], ['sections', '/sections', 'navSections'], ['me', '/me', 'navResults'], ['account', '/account', 'navAccount'], ['support', '/support', 'navSupport']];
   return `<nav class="botbar" aria-label="${esc(t('mainNav'))}">${items.map(([k, to, lbl]) => `<a href="#${to}"${active === k ? ' aria-current="page" class="is-on"' : ''}>${icon(k)}<span>${esc(t(lbl))}</span></a>`).join('')}</nav>`;
 }
 const ART = {
@@ -229,6 +235,51 @@ function mePage() {
 function accountPage() {
   return `<h1>${esc(t('accountTitle'))}</h1>${authBox()}${toolsBar()}<footer class="cred"><p class="cred-line"><a href="#/credits">حقوق الصور / Photo credits</a></p></footer><p class="terms-link"><a href="terms.html">${esc(t('termsLink'))}</a></p>`;
 }
+
+const SUPCATS = { idea: ['feature', 'improve', 'other'], problem: ['login', 'vote', 'other'] };
+const CATLBL = { feature: 'catFeature', improve: 'catImprove', other: 'catOther', login: 'catLogin', vote: 'catVote' };
+st.sup = { idea: { cat: '', text: '', msg: '', ok: false, busy: false }, problem: { cat: '', text: '', msg: '', ok: false, busy: false } };
+function supportPage() {
+  const card = (to, ico, k, sub) => `<a class="sec-card sup-card" href="#${to}"><span class="sup-ico" aria-hidden="true">${ico}</span><span class="sup-t"><b>${esc(t(k))}</b><span>${esc(t(sub))}</span></span><span class="sup-arrow" aria-hidden="true">&rsaquo;</span></a>`;
+  return `<h1>${esc(t('supTitle'))}</h1><p class="intro">${esc(t('supIntro'))}</p><div class="sup-list">${card('/support/idea', '💡', 'supIdea', 'supIdeaSub')}${card('/support/problem', '🛠️', 'supProblem', 'supProbSub')}${card('/support/faq', '❓', 'supFaq', 'supFaqSub')}</div>`;
+}
+function formPage(kind) {
+  const f = st.sup[kind];
+  const req = f.cat === 'other';
+  const head = kind === 'idea' ? 'supIdea' : 'supProblem', help = kind === 'idea' ? 'ideaHelp' : 'probHelp';
+  if (f.ok) return `<p class="backlink"><a href="#/support">&larr; ${esc(t('supTitle'))}</a></p><h1>${esc(t(head))}</h1><p class="cmp-done" role="status">${esc(t('thanks'))}</p>`;
+  return `<p class="backlink"><a href="#/support">&larr; ${esc(t('supTitle'))}</a></p><h1>${esc(t(head))}</h1><p class="intro">${esc(t(help))}</p>
+  <div class="sup-cats" role="group" aria-label="${esc(t(help))}">${SUPCATS[kind].map(c => `<button type="button" class="cmp-pill${f.cat === c ? ' is-on' : ''}" data-supcat="${kind}|${c}" aria-pressed="${f.cat === c}">${esc(t(CATLBL[c]))}</button>`).join('')}</div>
+  <label class="sup-lbl" for="supmsg">${esc(t(req ? 'descReq' : 'descOpt'))}</label>
+  <textarea id="supmsg" name="supmsg" data-supkind="${kind}" rows="5" maxlength="1000" class="sup-ta">${esc(f.text)}</textarea>
+  ${f.msg ? `<p class="msg" role="alert">${esc(f.msg)}</p>` : ''}
+  <div class="cmp-confirm"><button type="button" class="btn" data-supsend="${kind}"${f.busy ? ' disabled' : ''}>${esc(t('send'))}</button></div>`;
+}
+function faqPage() {
+  return `<p class="backlink"><a href="#/support">&larr; ${esc(t('supTitle'))}</a></p><h1>${esc(t('supFaq'))}</h1><div class="faq">${[1, 2, 3, 4].map(i => `<details class="faq-i"><summary>${esc(t('faqQ' + i))}</summary><p>${esc(t('faqA' + i))}</p></details>`).join('')}</div>`;
+}
+root.addEventListener('input', e => { const ta = e.target; if (ta && ta.dataset && ta.dataset.supkind) { const f = st.sup[ta.dataset.supkind]; f.text = ta.value; if (f.msg) { f.msg = ''; } } });
+root.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.supcat) { const [k, c] = b.dataset.supcat.split('|'); st.sup[k].cat = c; st.sup[k].msg = ''; return render(); }
+  if (b.dataset.supsend) {
+    const k = b.dataset.supsend, f = st.sup[k];
+    if (f.busy) return;
+    const ta = root.querySelector('#supmsg'); if (ta) f.text = ta.value;
+    const txt = (f.text || '').trim();
+    if (!f.cat) { f.msg = t('needCat'); return render(); }
+    if (f.cat === 'other' && !txt) { f.msg = t('needDesc'); return render(); }
+    f.busy = true; f.msg = ''; render();
+    let res = null, err = null;
+    try { const r = await sb.rpc('submit_feedback', { p_kind: k, p_category: f.cat, p_message: txt, p_device: did, p_lang: lang() }); res = r.data; err = r.error; } catch (x) { err = x; }
+    f.busy = false;
+    if (err || !res) { f.msg = t('errSend'); return render(); }
+    if (res === 'capped') { f.msg = t('errCap'); return render(); }
+    if (res === 'need_text') { f.msg = t('needDesc'); return render(); }
+    if (res !== 'ok') { f.msg = t('errSend'); return render(); }
+    f.ok = true; f.text = ''; f.cat = ''; render();
+  }
+});
 const loadAll = () => Promise.all([loadTotals(), loadMine()]);
 function render() {
   applyTheme();
@@ -241,6 +292,9 @@ function render() {
   else if (r.name === 'cmp') { body = cmpPage(r.id); nav = 'sections'; }
   else if (r.name === 'me') { body = mePage(); nav = 'me'; }
   else if (r.name === 'account') { body = accountPage(); nav = 'account'; }
+  else if (r.name === 'support') { body = supportPage(); nav = 'support'; }
+  else if (r.name === 'sform') { body = formPage(r.kind); nav = 'support'; }
+  else if (r.name === 'faq') { body = faqPage(); nav = 'support'; }
   else { body = homePage(); nav = 'home'; }
   root.innerHTML = body + botbar(nav) + (r.name === 'credits' ? '' : welcomeBox());
   if (active) { const el = root.querySelector(`[name="${active}"]`); if (el) el.focus(); }
@@ -297,7 +351,7 @@ root.addEventListener('click', async e => {
 });
 root.addEventListener('keydown', e => { if (e.key === 'Escape' && st.welcome) { e.preventDefault(); return closeWelcome(); } if (e.key === 'Enter' && e.target.closest('.auth-form')) { e.preventDefault(); doAuth('login'); } });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => st.theme === 'system' && render());
-window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#/support/')) { ['idea', 'problem'].forEach(k => { st.sup[k].ok = false; }); } render(); window.scrollTo(0, 0); });
 sb.auth.onAuthStateChange((ev, session) => {
   const was = st.session && st.session.user.id; st.session = session;
   if (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(async () => { if ((session && session.user.id) !== was || ev === 'INITIAL_SESSION') { st.pending = {}; st.authMsg = ''; await loadMine(); } render(); }, 0);
