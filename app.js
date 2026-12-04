@@ -1,6 +1,7 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { LANGS, FLAG, NATIVE, RTL, S, detect, fmt, NAMES } from './i18n.js';
 import './extra.js';
+import './nav-i18n.js';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const DID_KEY = 'did.v1';
@@ -73,6 +74,25 @@ const t = (k, v = {}) => fmt(S[k][lang()], v);
 const n = k => NAMES[k][lang()];
 const nm = s => (s.text != null ? s.text : n(s.key));
 const route = () => { const h = location.hash.replace(/^#/, '') || '/'; return tabs.find(x => x.to === h) || tabs[0] || { to: '/', key: 'football' }; };
+function parseRoute() {
+  const h = location.hash.replace(/^#/, '') || '/';
+  if (h === '/credits') return { name: 'credits' };
+  if (h === '/sections') return { name: 'sections' };
+  if (h === '/me') return { name: 'me' };
+  if (h === '/account') return { name: 'account' };
+  let m = h.match(/^\/s\/([^/]+)$/); if (m) return { name: 'section', id: decodeURIComponent(m[1]) };
+  m = h.match(/^\/c\/([^/]+)$/); if (m) return { name: 'cmp', id: decodeURIComponent(m[1]) };
+  if (h === '/' || h === '') return { name: 'home' };
+  const legacy = secs.find(x => '/' + x.id === h); if (legacy) return { name: 'section', id: legacy.id };
+  return { name: 'home' };
+}
+const allCmps = () => secs.flatMap(s => (sections[s.id] || []).map(c => ({ c, sec: s.id })));
+const findCmp = id => { const x = allCmps().find(y => y.c.id === id); return x || null; };
+const cmpTitle = c => `${nm(c.a)} × ${nm(c.b)}`;
+let totals = {};
+async function loadTotals() {
+  try { const { data, error } = await sb.rpc('comparison_totals'); if (!error && data) { const o = {}; data.forEach(r => { o[r.comparison_id] = Number(r.total); }); totals = o; } } catch (e) {}
+}
 
 function applyTheme() {
   const dark = st.theme === 'dark' || (st.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -97,19 +117,19 @@ function side(s, tone, on) {
   const emblem = s.img ? `<span class="cmp-emblem${s.logo ? ' is-logo' : ''}${s.wide ? ' is-wide' : ''}"><img src="${s.img}" alt="${esc(nm(s))}"></span>` : '';
   return `<div class="cmp-side cmp-${tone}${on ? ' is-on' : ''}">${emblem}<span class="cmp-name">${esc(nm(s))}</span>${s.sub ? `<span class="cmp-sub">${esc(n(s.sub))}</span>` : ''}${on ? `<span class="cmp-tick">${t('tick')}</span>` : ''}</div>`;
 }
+function resultsBlock(c) {
+  const r = st.results[c.id] || { a: 0, b: 0, both: 0, none: 0 };
+  const tot = r.a + r.b + r.both + r.none || 1;
+  const rows = [['a', nm(c.a)], ['b', nm(c.b)], ['both', t('both')], ['none', t('neither')]];
+  return `<div class="cmp-res">${rows.map(([k, name]) => { const p = Math.round(r[k] * 100 / tot); return `<div class="cmp-bar"><span>${esc(name)}</span><span class="cmp-track"><span class="cmp-fill cmp-fill-${k}" style="width:${p}%"></span></span><b dir="ltr">${r[k]} · ${p}%</b></div>`; }).join('')}<p class="cmp-note">${esc(t('votesTotal', { n: r.a + r.b + r.both + r.none }))}</p></div>`;
+}
 function compare(c) {
   const locked = st.mine[c.id];
   const cur = locked || st.pending[c.id];
   const dis = k => (locked && locked !== k) ? ' disabled' : '';
   const label = cur ? { a: nm(c.a), b: nm(c.b), both: t('both'), none: t('neither') }[cur] : '';
   const btn = (k, cls, txt) => `<button type="button" class="${cls}${cur === k ? ' is-on' : ''}" data-pick="${c.id}|${k}" aria-pressed="${cur === k}"${dis(k)}>${esc(txt)}</button>`;
-  let res = '';
-  if (locked) {
-    const r = st.results[c.id] || { a: 0, b: 0, both: 0, none: 0 };
-    const tot = r.a + r.b + r.both + r.none || 1;
-    const rows = [['a', nm(c.a)], ['b', nm(c.b)], ['both', t('both')], ['none', t('neither')]];
-    res = `<div class="cmp-res">${rows.map(([k, name]) => { const p = Math.round(r[k] * 100 / tot); return `<div class="cmp-bar"><span>${esc(name)}</span><span class="cmp-track"><span class="cmp-fill cmp-fill-${k}" style="width:${p}%"></span></span><b dir="ltr">${r[k]} · ${p}%</b></div>`; }).join('')}<p class="cmp-note">${esc(t('votesTotal', { n: r.a + r.b + r.both + r.none }))}</p></div>`;
-  }
+  const res = locked ? resultsBlock(c) : '';
   return `<section class="cmp" aria-label="${esc(nm(c.a))} / ${esc(nm(c.b))}">
     <div class="cmp-row">${side(c.a, 'red', cur === 'a')}<span class="cmp-vs" dir="ltr">VS</span>${side(c.b, 'blue', cur === 'b')}</div>
     <div class="cmp-row cmp-btns">${btn('a', 'cmp-pick cmp-red', t('pick', { name: nm(c.a) }))}<span aria-hidden="true"></span>${btn('b', 'cmp-pick cmp-blue', t('pick', { name: nm(c.b) }))}</div>
@@ -157,24 +177,72 @@ function welcomeBox() {
     </div>
   </div>`;
 }
-function render() {
-  applyTheme();
-  if (location.hash === '#/credits') { root.innerHTML = creditsPage(); return; }
-  const r = route();
+const ICONS = {
+  home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
+  sections: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  me: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a3 3 0 0 0 3 4M17 6h2.5a3 3 0 0 1-3 4"/><path d="M12 14v3.5M8.5 20h7M9.5 17.5h5"/>',
+  account: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>',
+};
+const icon = k => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
+function botbar(active) {
+  const items = [['home', '/', 'navHome'], ['sections', '/sections', 'navSections'], ['me', '/me', 'navResults'], ['account', '/account', 'navAccount']];
+  return `<nav class="botbar" aria-label="${esc(t('mainNav'))}">${items.map(([k, to, lbl]) => `<a href="#${to}"${active === k ? ' aria-current="page" class="is-on"' : ''}>${icon(k)}<span>${esc(t(lbl))}</span></a>`).join('')}</nav>`;
+}
+const ART = {
+  football: '<defs><linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb4f2"/><stop offset="1" stop-color="#cfeaff"/></linearGradient></defs><rect width="400" height="150" fill="url(#gsky)"/><rect y="62" width="400" height="88" fill="#2f9e4f"/><g fill="#38b25b"><rect y="62" width="400" height="14"/><rect y="90" width="400" height="16"/><rect y="122" width="400" height="28"/></g><path d="M0 62h400" stroke="#fff" stroke-width="2" opacity=".8"/><ellipse cx="200" cy="106" rx="70" ry="22" fill="none" stroke="#fff" stroke-width="2" opacity=".85"/><ellipse cx="226" cy="124" rx="26" ry="5" fill="#000" opacity=".22"/><circle cx="220" cy="100" r="26" fill="#fff" stroke="#222" stroke-width="2"/><path d="M220 86l12 9-4.6 14h-14.8l-4.6-14z" fill="#222"/><path d="M220 74v12M232 95l13-4M227.4 109l8 11M212.6 109l-8 11M208 95l-13-4" stroke="#222" stroke-width="2"/>',
+  games: '<defs><linearGradient id="ggm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b2a8f"/><stop offset="1" stop-color="#8a3fd1"/></linearGradient></defs><rect width="400" height="150" fill="url(#ggm)"/><g fill="#fff" opacity=".18"><circle cx="40" cy="30" r="3"/><circle cx="350" cy="40" r="4"/><circle cx="90" cy="120" r="2.5"/><circle cx="330" cy="115" r="3"/><circle cx="300" cy="20" r="2"/></g><ellipse cx="200" cy="128" rx="88" ry="8" fill="#000" opacity=".25"/><path d="M140 52h120c28 0 46 22 52 52 3 14-4 24-16 22-10-1-16-10-24-22-6-8-12-10-22-10h-80c-10 0-16 2-22 10-8 12-14 21-24 22-12 2-19-8-16-22 6-30 24-52 52-52z" fill="#2b2d3a" stroke="#14151c" stroke-width="2"/><path d="M143 56h114" stroke="#fff" opacity=".18" stroke-width="3" stroke-linecap="round"/><path d="M150 76v18M141 85h18" stroke="#e8e8f0" stroke-width="5" stroke-linecap="round"/><circle cx="256" cy="74" r="5.5" fill="#4dd0e1"/><circle cx="270" cy="86" r="5.5" fill="#ef5350"/><circle cx="242" cy="86" r="5.5" fill="#66bb6a"/><circle cx="256" cy="98" r="5.5" fill="#ffd54f"/><circle cx="184" cy="98" r="9" fill="#1b1c25"/><circle cx="216" cy="98" r="9" fill="#1b1c25"/>',
+  food: '<defs><linearGradient id="gfd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9c9"/><stop offset="1" stop-color="#ffc98f"/></linearGradient></defs><rect width="400" height="150" fill="url(#gfd)"/><ellipse cx="200" cy="140" rx="110" ry="7" fill="#7a4a1d" opacity=".2"/><path d="M118 70l22 66 22-66z" fill="#d9a05b" stroke="#a8702c" stroke-width="2"/><path d="M128 84l12 38M150 84l-10 38M123 76h34" stroke="#a8702c" stroke-width="1.5" opacity=".7"/><circle cx="140" cy="60" r="24" fill="#fff3d6" stroke="#e5cf9d" stroke-width="2"/><circle cx="128" cy="44" r="14" fill="#fff8e6" stroke="#e5cf9d" stroke-width="2"/><circle cx="152" cy="42" r="12" fill="#fff8e6" stroke="#e5cf9d" stroke-width="2"/><path d="M238 70l22 66 22-66z" fill="#d9a05b" stroke="#a8702c" stroke-width="2"/><path d="M248 84l12 38M270 84l-10 38M243 76h34" stroke="#a8702c" stroke-width="1.5" opacity=".7"/><circle cx="260" cy="60" r="24" fill="#6b3f26" stroke="#4a2916" stroke-width="2"/><circle cx="248" cy="44" r="14" fill="#7b4a2e" stroke="#4a2916" stroke-width="2"/><circle cx="272" cy="42" r="12" fill="#7b4a2e" stroke="#4a2916" stroke-width="2"/><circle cx="260" cy="24" r="6" fill="#d62839"/>',
+  other: '<defs><linearGradient id="gge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d62839"/><stop offset="1" stop-color="#1f5fd1"/></linearGradient></defs><rect width="400" height="150" fill="url(#gge)"/><text x="200" y="98" text-anchor="middle" font-size="64" font-weight="800" fill="#fff" font-family="sans-serif" direction="ltr">VS</text>',
+};
+const art = id => `<svg class="art" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true">${ART[id] || ART.other}</svg>`;
+function toolsBar() {
   const cur = lang();
-  const active = document.activeElement && document.activeElement.name;
-  root.innerHTML = `<h1>${t('title')}</h1><p class="intro">${t('intro')}</p>
-  <div class="cmp-bar-top">
-    <nav class="cmp-nav" aria-label="${t('sections')}">${tabs.map(x => `<a href="#${x.to}"${x.to === r.to ? ' aria-current="page"' : ''}>${esc(secLabel(x.key))}</a>`).join('')}</nav>
-    <div class="cmp-tools">
+  return `<div class="cmp-tools">
       <button type="button" class="cmp-lang-btn" data-act="lang" aria-expanded="${st.langOpen}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 2.6 4.2 5.8 4.2 9.5s-1.4 6.9-4.2 9.5c-2.8-2.6-4.2-5.8-4.2-9.5S9.2 5.1 12 2.5z"/></svg><span>${t('language')}</span><span class="cmp-flag" aria-hidden="true">${FLAG[cur]}</span></button>
       <div class="cmp-theme" role="group" aria-label="${t('themeAria')}">${['system', 'light', 'dark'].map(k => `<button type="button" data-theme="${k}" aria-pressed="${st.theme === k}" class="${st.theme === k ? 'is-on' : ''}">${t(k)}</button>`).join('')}</div>
     </div>
-  </div>
-  ${st.langOpen ? `<div class="cmp-langs" role="group" aria-label="${t('language')}">${LANGS.map(k => `<button type="button" data-lang="${k}" lang="${k}" dir="${RTL.includes(k) ? 'rtl' : 'ltr'}" aria-pressed="${cur === k}" class="${cur === k ? 'is-on' : ''}"><span class="cmp-flag" aria-hidden="true">${FLAG[k]}</span><span>${NATIVE[k]}</span></button>`).join('')}</div>` : ''}
-  ${authBox()}
-  <h2>${esc(secLabel(r.key))}</h2><div class="cmp-list">${(sections[r.key] || []).map(compare).join('')}</div>
-  <footer class="cred"><p class="cred-line"><a href="#/credits">حقوق الصور / Photo credits</a></p></footer>${welcomeBox()}`;
+  ${st.langOpen ? `<div class="cmp-langs" role="group" aria-label="${t('language')}">${LANGS.map(k => `<button type="button" data-lang="${k}" lang="${k}" dir="${RTL.includes(k) ? 'rtl' : 'ltr'}" aria-pressed="${cur === k}" class="${cur === k ? 'is-on' : ''}"><span class="cmp-flag" aria-hidden="true">${FLAG[k]}</span><span>${NATIVE[k]}</span></button>`).join('')}</div>` : ''}`;
+}
+const cntLine = c => (totals[c.id] != null ? t('votesN', { n: totals[c.id] }) : '');
+function homePage() {
+  const blocks = secs.map(s => { const list = sections[s.id] || []; return list.length ? `<h2>${esc(secLabel(s.id))}</h2><div class="cmp-list">${list.map(compare).join('')}</div>` : ''; }).join('');
+  return `<h1>${t('title')}</h1><p class="intro">${t('intro')}</p>${toolsBar()}${st.session ? '' : `<p class="note guest-hint">${esc(t('guestHint'))} <a href="#/account">${esc(t('navAccount'))}</a></p>`}${blocks}`;
+}
+function sectionsPage() {
+  return `<h1>${esc(t('sectionsTitle'))}</h1><p class="intro">${esc(t('sectionsIntro'))}</p><div class="sec-grid">${secs.map(s => `<a class="sec-card" href="#/s/${encodeURIComponent(s.id)}">${art(s.id)}<span class="sec-meta"><b>${esc(secLabel(s.id))}</b><span>${esc(t('cmpsN', { n: (sections[s.id] || []).length }))}</span></span></a>`).join('')}</div>`;
+}
+function sectionPage(id) {
+  const s = secs.find(x => x.id === id); if (!s) return sectionsPage();
+  const list = sections[id] || [];
+  return `<p class="backlink"><a href="#/sections">&larr; ${esc(t('navSections'))}</a></p><div class="sec-banner">${art(id)}</div><h1>${esc(secLabel(id))}</h1>${list.length ? `<ul class="cmp-rows">${list.map(c => `<li><a href="#/c/${encodeURIComponent(c.id)}"><span class="row-t"><b>${esc(cmpTitle(c))}</b><span>${esc(cntLine(c))}</span></span>${st.mine[c.id] ? `<span class="row-badge">${esc(t('votedBadge'))}</span>` : `<span class="row-go">${esc(t('openVote'))}</span>`}</a></li>`).join('')}</ul>` : `<p class="intro">${esc(t('noneInSection'))}</p>`}`;
+}
+function cmpPage(id) {
+  const f = findCmp(id); if (!f) return sectionsPage();
+  return `<p class="backlink"><a href="#/s/${encodeURIComponent(f.sec)}">&larr; ${esc(secLabel(f.sec))}</a></p><div class="cmp-list">${compare(f.c)}</div>`;
+}
+function mePage() {
+  const done = allCmps().filter(x => st.mine[x.c.id]);
+  const labelOf = (c, k) => ({ a: nm(c.a), b: nm(c.b), both: t('both'), none: t('neither') }[k]);
+  const body = done.length ? `<div class="cmp-list">${done.map(({ c }) => `<section class="cmp my-card"><h2>${esc(cmpTitle(c))}</h2><p class="cmp-done">${esc(t('yourChoice', { label: labelOf(c, st.mine[c.id]) }))}</p>${resultsBlock(c)}</section>`).join('')}</div>` : `<p class="intro">${esc(t('myEmpty'))}</p><p><a class="btn linkbtn" href="#/sections">${esc(t('myGoto'))}</a></p>`;
+  return `<h1>${esc(t('myTitle'))}</h1>${body}`;
+}
+function accountPage() {
+  return `<h1>${esc(t('accountTitle'))}</h1>${authBox()}${toolsBar()}<footer class="cred"><p class="cred-line"><a href="#/credits">حقوق الصور / Photo credits</a></p></footer><p class="terms-link"><a href="terms.html">${esc(t('termsLink'))}</a></p>`;
+}
+const loadAll = () => Promise.all([loadTotals(), loadMine()]);
+function render() {
+  applyTheme();
+  const r = parseRoute();
+  const active = document.activeElement && document.activeElement.name;
+  let body, nav;
+  if (r.name === 'credits') { body = creditsPage(); nav = 'account'; }
+  else if (r.name === 'sections') { body = sectionsPage(); nav = 'sections'; }
+  else if (r.name === 'section') { body = sectionPage(r.id); nav = 'sections'; }
+  else if (r.name === 'cmp') { body = cmpPage(r.id); nav = 'sections'; }
+  else if (r.name === 'me') { body = mePage(); nav = 'me'; }
+  else if (r.name === 'account') { body = accountPage(); nav = 'account'; }
+  else { body = homePage(); nav = 'home'; }
+  root.innerHTML = body + botbar(nav) + (r.name === 'credits' ? '' : welcomeBox());
   if (active) { const el = root.querySelector(`[name="${active}"]`); if (el) el.focus(); }
   else if (st.welcome) { const wb = root.querySelector('[data-act="welcome-ok"]'); if (wb) wb.focus(); }
 }
@@ -218,23 +286,23 @@ root.addEventListener('click', async e => {
       if (error || res === 'bad') { st.saveMsg[cid] = t('errSave'); return render(); }
       if (res === 'capped') { st.saveMsg[cid] = t('errCap'); return render(); }
       if (res === 'dup') { delete st.pending[cid]; await loadMine(); return render(); }
-      st.mine[cid] = choice; delete st.pending[cid]; await loadResult(cid); return render();
+      st.mine[cid] = choice; delete st.pending[cid]; await loadResult(cid); await loadTotals(); return render();
     }
     const { error } = await sb.from('votes').insert({ comparison_id: cid, choice, device_id: did });
     st.busy = false;
     if (error && error.code === '23505') { delete st.pending[cid]; await loadMine(); return render(); }
     if (error) { st.saveMsg[cid] = t('errSave'); return render(); }
-    st.mine[cid] = choice; delete st.pending[cid]; await loadResult(cid); render();
+    st.mine[cid] = choice; delete st.pending[cid]; await loadResult(cid); await loadTotals(); render();
   }
 });
 root.addEventListener('keydown', e => { if (e.key === 'Escape' && st.welcome) { e.preventDefault(); return closeWelcome(); } if (e.key === 'Enter' && e.target.closest('.auth-form')) { e.preventDefault(); doAuth('login'); } });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => st.theme === 'system' && render());
-window.addEventListener('hashchange', render);
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 sb.auth.onAuthStateChange((ev, session) => {
   const was = st.session && st.session.user.id; st.session = session;
   if (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(async () => { if ((session && session.user.id) !== was || ev === 'INITIAL_SESSION') { st.pending = {}; st.authMsg = ''; await loadMine(); } render(); }, 0);
 });
-loadSections().then(loadComparisons).then(loadImageCredits).then(render).catch(() => render());
+loadSections().then(loadComparisons).then(loadImageCredits).then(loadTotals).then(render).catch(() => render());
 render();
 
 // live results: poll counts only (no personal data) while the tab is visible
