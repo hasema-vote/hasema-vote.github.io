@@ -4,11 +4,11 @@ const root = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { 'messi-ronaldo': 'ميسي × رونالدو', 'real-barca': 'ريال × برشلونة', 'ahly-zamalek': 'الأهلي × الزمالك', 'pubg-ff': 'ببجي × فري فاير', 'vanilla-choc': 'فانيليا × شوكولاتة' };
 const BUILTIN_SECS = { football: 'عالم الكورة', games: 'الألعاب', food: 'الأكل' };
-const st = { session: null, stats: null, msg: '', cmps: [], users: [], daily: [], secs: [], dirty: false, busy: false };
+const st = { session: null, stats: null, msg: '', cmps: [], users: [], daily: [], visits: [], secs: [], dirty: false, busy: false };
 const fmtT = s => { try { return new Date(s).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return String(s); } };
 const cmpLabel = c => (c.builtin ? (NAMES[c.id] || c.id) : `${c.a_name || '؟'} × ${c.b_name || '؟'}`);
 const secName = id => { const s = st.secs.find(x => x.id === id); return s ? s.name : (BUILTIN_SECS[id] || id); };
-async function loadExtra() { const [u, d] = await Promise.all([sb.rpc('admin_users'), sb.rpc('admin_daily')]); st.users = (u.data || []).slice().reverse(); st.daily = d.data || []; }
+async function loadExtra() { const [u, d, v] = await Promise.all([sb.rpc('admin_users'), sb.rpc('admin_daily'), sb.rpc('admin_visits')]); st.users = (u.data || []).slice().reverse(); st.daily = d.data || []; st.visits = v.data || []; }
 async function loadSections() { const { data } = await sb.from('sections').select('*').order('pos'); st.secs = data || []; }
 async function load(msg) {
   const { data, error } = await sb.rpc('admin_stats');
@@ -134,12 +134,16 @@ function render() {
   const statRows = st.cmps.length ? st.cmps.map(c => ({ id: c.id, label: cmpLabel(c) })) : Object.keys(NAMES).map(k => ({ id: k, label: NAMES[k] }));
   root.innerHTML = `<h1>لوحة المالك</h1><div class="auth-btns"><button class="btn ghost" id="refresh">تحديث</button><button class="btn ghost" id="logout">خروج</button></div>${st.msg ? `<p class="msg">${esc(st.msg)}</p>` : ''}${s ? `
   <div class="stats"><div class="stat"><span>المسجلين</span><b>${s.users}</b></div><div class="stat"><span>اللي صوّتوا</span><b>${s.voters}</b></div><div class="stat"><span>إجمالي الأصوات</span><b>${s.votes}</b></div></div>
+  <p class="note">أصوات الزوار (من غير حساب): <b>${s.votes_guest ?? 0}</b> من ${s.guest_devices ?? 0} جهاز · أصوات الحسابات: <b>${s.votes_account ?? 0}</b></p>
   <table><thead><tr><th>المقارنة</th><th>أ</th><th>ب</th><th>الاتنين</th><th>ولا واحد</th><th>الكل</th></tr></thead><tbody>${statRows.map(r0 => { const r = s.per.find(x => x.comparison_id === r0.id) || { a: 0, b: 0, both: 0, none: 0, total: 0 }; return `<tr><td>${esc(r0.label)}</td><td>${r.a}</td><td>${r.b}</td><td>${r.both}</td><td>${r.none}</td><td>${r.total}</td></tr>`; }).join('')}</tbody></table>
   <div class="auth-btns"><button class="btn ghost" id="copyres">نسخ النتايج</button></div>
   <h2>الحسابات (${st.users.length}) - الأحدث الأول</h2>
   <table><thead><tr><th>الإيميل</th><th>الطريقة</th><th>وقت التسجيل</th><th>أصواته</th></tr></thead><tbody>${st.users.map(u => `<tr><td dir="ltr">${esc(u.email || '-')}</td><td>${esc(u.provider === 'google' ? 'جوجل' : 'إيميل')}</td><td>${esc(fmtT(u.created_at))}</td><td>${u.votes}</td></tr>`).join('')}</tbody></table>
   <h2>الأصوات حسب اليوم</h2>
-  <table><thead><tr><th>اليوم</th><th>الأصوات</th><th>الناس</th></tr></thead><tbody>${st.daily.map(d => `<tr><td>${esc(d.day)}</td><td>${d.votes}</td><td>${d.voters}</td></tr>`).join('') || '<tr><td colspan="3">لسه مفيش</td></tr>'}</tbody></table>
+  <table><thead><tr><th>اليوم</th><th>الأصوات</th><th>أصحاب الحسابات</th><th>أجهزة الزوار</th></tr></thead><tbody>${st.daily.map(d => `<tr><td>${esc(d.day)}</td><td>${d.votes}</td><td>${d.voters ?? 0}</td><td>${d.devices ?? 0}</td></tr>`).join('') || '<tr><td colspan="4">لسه مفيش</td></tr>'}</tbody></table>
+  <h2>زيارات الموقع</h2>
+  <p class="note">عدد فتحات الصفحة والزوار المختلفين (كل متصفح بيتحسب مرة في اليوم). مفيش أسماء ولا بيانات شخصية.</p>
+  <table><thead><tr><th>اليوم</th><th>الزيارات</th><th>أجهزة مختلفة</th></tr></thead><tbody>${st.visits.map(v => `<tr><td>${esc(v.day)}</td><td>${v.visits}</td><td>${v.devices}</td></tr>`).join('') || '<tr><td colspan="3">لسه مفيش</td></tr>'}</tbody></table>
 
   <h2>الأقسام</h2>
   ${st.secs.map(sec => { const builtin = !!BUILTIN_SECS[sec.id]; return `<div class="auth" style="margin-bottom:8px"><p><b>${esc(sec.name)}</b> · ${sec.published ? '✅ ظاهر للناس' : '📝 مخفي'}</p>
