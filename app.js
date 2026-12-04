@@ -11,7 +11,7 @@ const did = (() => {
   try { localStorage.setItem(DID_KEY, v); } catch (e) {}
   return v;
 })();
-sb.rpc('track_visit', { p_device: did }).catch(() => {});
+try { Promise.resolve(sb.rpc('track_visit', { p_device: did })).catch(() => {}); } catch (e) {}
 const root = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
