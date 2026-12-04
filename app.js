@@ -82,13 +82,8 @@ function applyTheme() {
 
 async function loadMine() {
   st.mine = {}; st.results = {};
-  if (st.session) {
-    const { data } = await sb.from('votes').select('comparison_id,choice');
-    (data || []).forEach(r => { st.mine[r.comparison_id] = r.choice; });
-  } else {
-    const { data } = await sb.rpc('guest_votes', { p_device: did });
-    (data || []).forEach(r => { st.mine[r.comparison_id] = r.choice; });
-  }
+  const { data } = await sb.rpc('my_votes', { p_device: did });
+  (data || []).forEach(r => { st.mine[r.comparison_id] = r.choice; });
   await Promise.all(Object.keys(st.mine).map(loadResult));
 }
 async function loadResult(cid) {
@@ -208,9 +203,10 @@ root.addEventListener('click', async e => {
       if (res === 'dup') { delete st.pending[cid]; await loadMine(); return render(); }
       st.mine[cid] = choice; delete st.pending[cid]; await loadResult(cid); return render();
     }
-    const { error } = await sb.from('votes').insert({ comparison_id: cid, choice });
+    const { error } = await sb.from('votes').insert({ comparison_id: cid, choice, device_id: did });
     st.busy = false;
-    if (error && error.code !== '23505') { st.saveMsg[cid] = t('errSave'); return render(); }
+    if (error && error.code === '23505') { delete st.pending[cid]; await loadMine(); return render(); }
+    if (error) { st.saveMsg[cid] = t('errSave'); return render(); }
     st.mine[cid] = choice; delete st.pending[cid]; await loadResult(cid); render();
   }
 });
