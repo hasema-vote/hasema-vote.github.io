@@ -14,20 +14,29 @@ const football = [
 ];
 const games = [{ id: 'pubg-ff', a: { key: 'pubg', img: img('pubg.png'), logo: true, wide: true }, b: { key: 'ff', img: img('ff.png'), logo: true, wide: true } }];
 const food = [{ id: 'vanilla-choc', a: { key: 'vanilla', img: img('vanilla.png') }, b: { key: 'chocolate', img: img('chocolate.png') } }];
-const tabs = [{ to: '/', key: 'football' }, { to: '/games', key: 'games' }, { to: '/food', key: 'food' }];
+const DEFAULT_SECS = [{ id: 'football', name: 'عالم الكورة', pos: 10 }, { id: 'games', name: 'الألعاب', pos: 20 }, { id: 'food', name: 'الأكل', pos: 30 }];
 const builtins = {}; [...football, ...games, ...food].forEach(c => { builtins[c.id] = c; });
-let sections = { football, games, food };
+let secs = DEFAULT_SECS.slice();
+let tabs = [];
+let sections = { football: [], games: [], food: [] };
+const secLabel = id => (S[id] ? t(id) : ((secs.find(x => x.id === id) || {}).name || id));
+function buildTabs() { tabs = secs.map((s, i) => ({ to: i === 0 ? '/' : '/' + s.id, key: s.id })); }
+async function loadSections() {
+  const { data, error } = await sb.from('sections').select('id,name,pos,published').eq('published', true).order('pos');
+  if (!error && data && data.length) { secs = data.map(r => ({ id: r.id, name: r.name, pos: Number(r.pos) || 0 })); sections = {}; secs.forEach(s => { sections[s.id] = []; }); }
+  buildTabs();
+}
 function applyRows(rows) {
-  const out = { football: [], games: [], food: [] };
+  const out = {}; secs.forEach(s => { out[s.id] = []; });
   rows.slice().sort((x, y) => x.pos - y.pos).forEach(r => {
     if (!out[r.section]) return;
     if (r.builtin && builtins[r.id]) out[r.section].push(builtins[r.id]);
-    else if (!r.builtin && r.a_name && r.b_name) out[r.section].push({ id: r.id, a: { key: 'x', text: r.a_name }, b: { key: 'x', text: r.b_name } });
+    else if (!r.builtin && r.a_name && r.b_name) out[r.section].push({ id: r.id, a: { key: 'x', text: r.a_name, img: r.a_img || null }, b: { key: 'x', text: r.b_name, img: r.b_img || null } });
   });
   sections = out;
 }
 async function loadComparisons() {
-  const { data, error } = await sb.from('comparisons').select('id,section,pos,a_name,b_name,builtin,published').eq('published', true);
+  const { data, error } = await sb.from('comparisons').select('id,section,pos,a_name,b_name,a_img,b_img,builtin,published').eq('published', true);
   if (!error && data) applyRows(data);
 }
 
@@ -41,7 +50,7 @@ const lang = () => (st.pref !== 'auto' && LANGS.includes(st.pref)) ? st.pref : d
 const t = (k, v = {}) => fmt(S[k][lang()], v);
 const n = k => NAMES[k][lang()];
 const nm = s => (s.text != null ? s.text : n(s.key));
-const route = () => { const h = location.hash.replace(/^#/, '') || '/'; return tabs.find(x => x.to === h) || tabs[0]; };
+const route = () => { const h = location.hash.replace(/^#/, '') || '/'; return tabs.find(x => x.to === h) || tabs[0] || { to: '/', key: 'football' }; };
 
 function applyTheme() {
   const dark = st.theme === 'dark' || (st.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -123,7 +132,7 @@ function render() {
   const active = document.activeElement && document.activeElement.name;
   root.innerHTML = `<h1>${t('title')}</h1><p class="intro">${t('intro')}</p>
   <div class="cmp-bar-top">
-    <nav class="cmp-nav" aria-label="${t('sections')}">${tabs.map(x => `<a href="#${x.to}"${x.to === r.to ? ' aria-current="page"' : ''}>${t(x.key)}</a>`).join('')}</nav>
+    <nav class="cmp-nav" aria-label="${t('sections')}">${tabs.map(x => `<a href="#${x.to}"${x.to === r.to ? ' aria-current="page"' : ''}>${esc(secLabel(x.key))}</a>`).join('')}</nav>
     <div class="cmp-tools">
       <button type="button" class="cmp-lang-btn" data-act="lang" aria-expanded="${st.langOpen}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 2.6 4.2 5.8 4.2 9.5s-1.4 6.9-4.2 9.5c-2.8-2.6-4.2-5.8-4.2-9.5S9.2 5.1 12 2.5z"/></svg><span>${t('language')}</span><span class="cmp-flag" aria-hidden="true">${FLAG[cur]}</span></button>
       <div class="cmp-theme" role="group" aria-label="${t('themeAria')}">${['system', 'light', 'dark'].map(k => `<button type="button" data-theme="${k}" aria-pressed="${st.theme === k}" class="${st.theme === k ? 'is-on' : ''}">${t(k)}</button>`).join('')}</div>
@@ -131,7 +140,7 @@ function render() {
   </div>
   ${st.langOpen ? `<div class="cmp-langs" role="group" aria-label="${t('language')}">${LANGS.map(k => `<button type="button" data-lang="${k}" lang="${k}" dir="${RTL.includes(k) ? 'rtl' : 'ltr'}" aria-pressed="${cur === k}" class="${cur === k ? 'is-on' : ''}"><span class="cmp-flag" aria-hidden="true">${FLAG[k]}</span><span>${NATIVE[k]}</span></button>`).join('')}</div>` : ''}
   ${authBox()}
-  <h2>${t(r.key)}</h2><div class="cmp-list">${(sections[r.key] || []).map(compare).join('')}</div>
+  <h2>${esc(secLabel(r.key))}</h2><div class="cmp-list">${(sections[r.key] || []).map(compare).join('')}</div>
   <footer class="cred"><p class="cred-line"><a href="#/credits">حقوق الصور / Photo credits</a></p></footer>`;
   if (active) { const el = root.querySelector(`[name="${active}"]`); if (el) el.focus(); }
 }
@@ -181,7 +190,7 @@ sb.auth.onAuthStateChange((ev, session) => {
   const was = st.session && st.session.user.id; st.session = session;
   if (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(async () => { if ((session && session.user.id) !== was || ev === 'INITIAL_SESSION') { st.pending = {}; st.authMsg = ''; await loadMine(); } render(); }, 0);
 });
-loadComparisons().then(render);
+loadSections().then(loadComparisons).then(render).catch(() => render());
 render();
 
 // live results: poll counts only (no personal data) while the tab is visible
