@@ -206,7 +206,7 @@ function toolsBar() {
 const cntLine = c => (totals[c.id] != null ? t('votesN', { n: totals[c.id] }) : '');
 function homePage() {
   const blocks = secs.map(s => { const list = sections[s.id] || []; return list.length ? `<h2>${esc(secLabel(s.id))}</h2><div class="cmp-list">${list.map(compare).join('')}</div>` : ''; }).join('');
-  return `<h1>${t('title')}</h1><p class="intro">${t('intro')}</p>${toolsBar()}${st.session ? '' : `<p class="note guest-hint">${esc(t('guestHint'))} <a href="#/account">${esc(t('navAccount'))}</a></p>`}${blocks}`;
+  return `<h1>${t('title')}</h1><p class="idea-box">${esc(t('homeIdea'))}</p><p class="intro">${t('intro')}</p>${toolsBar()}${st.session ? '' : `<p class="note guest-hint">${esc(t('guestHint'))} <a href="#/account">${esc(t('navAccount'))}</a></p>`}${blocks}`;
 }
 function sectionsPage() {
   return `<h1>${esc(t('sectionsTitle'))}</h1><p class="intro">${esc(t('sectionsIntro'))}</p><div class="sec-grid">${secs.map(s => `<a class="sec-card" href="#/s/${encodeURIComponent(s.id)}">${art(s.id)}<span class="sec-meta"><b>${esc(secLabel(s.id))}</b><span>${esc(t('cmpsN', { n: (sections[s.id] || []).length }))}</span></span></a>`).join('')}</div>`;

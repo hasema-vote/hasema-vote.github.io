@@ -131,3 +131,4 @@ html[data-cmp-theme="dark"] { color-scheme: dark; --ds-page: #17151a; --ds-ink: 
 .terms-link { margin: 28px 0 0; text-align: center; font-size: 11px; }
 .terms-link a { color: var(--ds-ink-2); }
 .cmp-tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin: 8px 0; }
+.idea-box { margin: 4px 0 12px; padding: 12px 14px; border: 1px solid var(--ds-hairline); border-radius: 14px; background: var(--ds-raised); color: var(--ds-ink); font-size: 15px; line-height: 1.7; }
