@@ -65,7 +65,9 @@ const st = {
   theme: localStorage.getItem('theme.v1') || 'system',
   pref: localStorage.getItem('lang.v1') || 'auto',
   langOpen: false, email: '', pass: '',
+  welcome: (() => { try { return localStorage.getItem('welcome.v1') !== '1'; } catch (e) { return true; } })(),
 };
+const closeWelcome = () => { st.welcome = false; try { localStorage.setItem('welcome.v1', '1'); } catch (e) {} render(); };
 const lang = () => (st.pref !== 'auto' && LANGS.includes(st.pref)) ? st.pref : detect();
 const t = (k, v = {}) => fmt(S[k][lang()], v);
 const n = k => NAMES[k][lang()];
@@ -131,7 +133,7 @@ function marks(to) {
 function authBox() {
   if (st.session) return `<div class="auth"><p>${esc(t('signedAs', { email: st.session.user.email }))}</p><div class="auth-btns"><button type="button" class="btn ghost" data-act="logout">${t('logout')}</button></div></div>`;
   return `<div class="auth" id="auth"><p>${t('notice')}</p>
-<div class="auth-btns"><button type="button" class="btn gbtn" data-act="google" style="background:#fff;color:#222;border:2px solid #cfd5df"${st.busy ? ' disabled' : ''}><b style="color:#4285f4">G</b> الدخول بجوجل</button></div><p class="note">${esc(t('guestNote'))}</p><p class="note">${esc(t('guestIntro'))}</p><p class="note">— أو —</p>
+<div class="auth-btns"><button type="button" class="btn gbtn" data-act="google" style="background:#fff;color:#222;border:2px solid #cfd5df"${st.busy ? ' disabled' : ''}><b style="color:#4285f4">G</b> الدخول بجوجل</button></div><p class="note note-rec">${esc(t('guestRec'))}</p><p class="note">${esc(t('guestNote'))}</p><p class="note">— أو —</p>
     <form class="auth-form" data-act="login-form" novalidate>
       <input type="email" name="email" autocomplete="email" placeholder="${esc(t('email'))}" aria-label="${esc(t('email'))}" value="${esc(st.email)}" dir="ltr">
       <input type="password" name="password" autocomplete="current-password" placeholder="${esc(t('password'))}" aria-label="${esc(t('password'))}" dir="ltr">
@@ -142,6 +144,18 @@ function authBox() {
 function creditsPage() {
   const allMarks = [L('https://en.wikipedia.org/wiki/File:Real_Madrid_CF.svg', 'Real Madrid'), L('https://en.wikipedia.org/wiki/File:FC_Barcelona_(crest).svg', 'Barcelona'), L('https://en.wikipedia.org/wiki/File:Al_Ahly_SC_logo.svg', 'Al Ahly'), L('https://en.wikipedia.org/wiki/File:Zamalek_SC_logo.svg', 'Zamalek'), L('https://commons.wikimedia.org/wiki/File:PUBG_Mobile_simple_logo_black.png', 'PUBG Mobile'), L('https://en.wikipedia.org/wiki/File:Free_Fire_New_Logo.svg', 'Free Fire')];
   return `<p><a href="#/">&larr; ${t('title')}</a></p><h1>حقوق الصور / Photo credits</h1>${credits()}${imageCredits()}<p class="cred-line">${t('marks')} ${allMarks.join(' · ')}</p>`;
+}
+function welcomeBox() {
+  if (!st.welcome) return '';
+  return `<div class="welcome-wrap" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-t">
+    <div class="welcome">
+      <h2 id="welcome-t">${esc(t('welcome'))}</h2>
+      <p>${esc(t('idea'))}</p>
+      <ul class="welcome-list"><li>${esc(t('w1'))}</li><li>${esc(t('w2'))}</li></ul>
+      <p class="welcome-sign">${esc(t('signed'))}</p>
+      <button type="button" class="btn" data-act="welcome-ok">${esc(t('gotIt'))}</button>
+    </div>
+  </div>`;
 }
 function render() {
   applyTheme();
@@ -160,8 +174,9 @@ function render() {
   ${st.langOpen ? `<div class="cmp-langs" role="group" aria-label="${t('language')}">${LANGS.map(k => `<button type="button" data-lang="${k}" lang="${k}" dir="${RTL.includes(k) ? 'rtl' : 'ltr'}" aria-pressed="${cur === k}" class="${cur === k ? 'is-on' : ''}"><span class="cmp-flag" aria-hidden="true">${FLAG[k]}</span><span>${NATIVE[k]}</span></button>`).join('')}</div>` : ''}
   ${authBox()}
   <h2>${esc(secLabel(r.key))}</h2><div class="cmp-list">${(sections[r.key] || []).map(compare).join('')}</div>
-  <footer class="cred"><p class="cred-line"><a href="#/credits">حقوق الصور / Photo credits</a></p></footer>`;
+  <footer class="cred"><p class="cred-line"><a href="#/credits">حقوق الصور / Photo credits</a></p></footer>${welcomeBox()}`;
   if (active) { const el = root.querySelector(`[name="${active}"]`); if (el) el.focus(); }
+  else if (st.welcome) { const wb = root.querySelector('[data-act="welcome-ok"]'); if (wb) wb.focus(); }
 }
 
 const errText = e => { const m = (e && e.message || '').toLowerCase(); if (m.includes('invalid login')) return t('errBad'); if (m.includes('already')) return t('errExists'); if (m.includes('at least') || m.includes('weak') || m.includes('short')) return t('errShort'); return t('errNet'); };
@@ -181,7 +196,9 @@ async function doAuth(kind) {
   st.pass = ''; st.email = '';
 }
 root.addEventListener('click', async e => {
+  if (e.target && e.target.id === 'welcome') return closeWelcome();
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.act === 'welcome-ok') return closeWelcome();
   if (b.dataset.act === 'google') { const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } }); if (error) { st.authMsg = errText(error); render(); } return; }
   if (b.dataset.act === 'login' || b.dataset.act === 'signup') return doAuth(b.dataset.act);
   if (b.dataset.act === 'logout') { await sb.auth.signOut(); return; }
@@ -210,7 +227,7 @@ root.addEventListener('click', async e => {
     st.mine[cid] = choice; delete st.pending[cid]; await loadResult(cid); render();
   }
 });
-root.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.auth-form')) { e.preventDefault(); doAuth('login'); } });
+root.addEventListener('keydown', e => { if (e.key === 'Escape' && st.welcome) { e.preventDefault(); return closeWelcome(); } if (e.key === 'Enter' && e.target.closest('.auth-form')) { e.preventDefault(); doAuth('login'); } });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => st.theme === 'system' && render());
 window.addEventListener('hashchange', render);
 sb.auth.onAuthStateChange((ev, session) => {
