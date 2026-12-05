@@ -3,6 +3,7 @@ import { LANGS, FLAG, NATIVE, RTL, S, detect, fmt, NAMES } from './i18n.js';
 import './extra.js';
 import './nav-i18n.js';
 import './support-i18n.js';
+import { NUMS } from './numbers-i18n.js';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const DID_KEY = 'did.v1';
@@ -128,6 +129,17 @@ function resultsBlock(c) {
   const rows = [['a', nm(c.a)], ['b', nm(c.b)], ['both', t('both')], ['none', t('neither')]];
   return `<div class="cmp-res">${rows.map(([k, name]) => { const p = Math.round(r[k] * 100 / tot); return `<div class="cmp-bar"><span>${esc(name)}</span><span class="cmp-track"><span class="cmp-fill cmp-fill-${k}" style="width:${p}%"></span></span><b dir="ltr">${r[k]} · ${p}%</b></div>`; }).join('')}<p class="cmp-note">${esc(t('votesTotal', { n: r.a + r.b + r.both + r.none }))}</p></div>`;
 }
+function numbersCard(c) {
+  const rows = NUMS[c.id]; if (!rows) return '';
+  const r = st.results[c.id] || { a: 0, b: 0, both: 0, none: 0 };
+  const tot = r.a + r.b + r.both + r.none;
+  let wa = 0, wb = 0; rows.forEach(([, x, y]) => { if (x > y) wa++; else if (y > x) wb++; });
+  const numChip = wa === wb ? t('numTie') : t('numNums', { name: nm(wa > wb ? c.a : c.b), w: Math.max(wa, wb), n: rows.length });
+  const peopleChip = (tot && r.a !== r.b) ? `<span class="num-chip">${esc(t('numPeople', { name: nm(r.a > r.b ? c.a : c.b), pct: Math.round(Math.max(r.a, r.b) * 100 / tot) }))}</span>` : '';
+  return `<div class="num-card"><div class="num-head"><span class="num-badge" aria-hidden="true">🏆</span><div><b>${esc(t('numTitle'))}</b><span>${esc(t('numSub'))}</span></div></div>
+  <table class="num-tbl"><thead><tr><th></th><th class="num-red">${esc(nm(c.a))}</th><th class="num-blue">${esc(nm(c.b))}</th></tr></thead><tbody>${rows.map(([k, x, y]) => `<tr><th scope="row">${esc(t(k))}</th><td dir="ltr" class="${x > y ? 'num-win num-red' : ''}">${x}</td><td dir="ltr" class="${y > x ? 'num-win num-blue' : ''}">${y}</td></tr>`).join('')}</tbody></table>
+  <div class="num-chips">${peopleChip}<span class="num-chip">${esc(numChip)}</span></div></div>`;
+}
 function compare(c) {
   const locked = st.mine[c.id];
   const cur = locked || st.pending[c.id];
@@ -141,7 +153,7 @@ function compare(c) {
     <div class="cmp-extra">${btn('both', 'cmp-pill', t('both'))}${btn('none', 'cmp-pill', t('neither'))}</div>
     ${(!locked && st.pending[c.id]) ? `<div class="cmp-confirm"><button type="button" class="btn" data-confirm="${c.id}"${st.busy ? ' disabled' : ''}>${t('confirm')}</button></div>` : ''}
     ${st.saveMsg[c.id] ? `<p class="msg" role="alert">${esc(st.saveMsg[c.id])}</p>` : ''}
-    ${locked ? `<p class="cmp-done" role="status">${esc(st.session ? t('locked', { label }) : t('lockedDevice', { label }))}</p>${res}` : ''}
+    ${locked ? `<p class="cmp-done" role="status">${esc(st.session ? t('locked', { label }) : t('lockedDevice', { label }))}</p>${res}${numbersCard(c)}` : ''}
   </section>`;
 }
 function credits() {
@@ -153,7 +165,8 @@ const L = (h, x) => `<a href="${h}" rel="noopener">${x}</a>`;
 function marks(to) {
   const w = to === '/' ? [L('https://en.wikipedia.org/wiki/File:Real_Madrid_CF.svg', 'Real Madrid'), L('https://en.wikipedia.org/wiki/File:FC_Barcelona_(crest).svg', 'Barcelona'), L('https://en.wikipedia.org/wiki/File:Al_Ahly_SC_logo.svg', 'Al Ahly'), L('https://en.wikipedia.org/wiki/File:Zamalek_SC_logo.svg', 'Zamalek')]
     : to === '/games' ? [L('https://commons.wikimedia.org/wiki/File:PUBG_Mobile_simple_logo_black.png', 'PUBG Mobile'), L('https://en.wikipedia.org/wiki/File:Free_Fire_New_Logo.svg', 'Free Fire')] : null;
-  return w ? `<p class="cred-line">${t('marks')} ${w.join(' · ')}</p>` : '';
+  const src = (to === '/' || to === '/football') ? `<p class="cred-line">${esc(t('numSrc'))}</p>` : '';
+  return (w ? `<p class="cred-line">${t('marks')} ${w.join(' · ')}</p>` : '') + src;
 }
 function authBox() {
   if (st.session) return `<div class="auth"><p>${esc(t('signedAs', { email: st.session.user.email }))}</p><div class="auth-btns"><button type="button" class="btn ghost" data-act="logout">${t('logout')}</button></div></div>`;
@@ -168,7 +181,7 @@ function authBox() {
 }
 function creditsPage() {
   const allMarks = [L('https://en.wikipedia.org/wiki/File:Real_Madrid_CF.svg', 'Real Madrid'), L('https://en.wikipedia.org/wiki/File:FC_Barcelona_(crest).svg', 'Barcelona'), L('https://en.wikipedia.org/wiki/File:Al_Ahly_SC_logo.svg', 'Al Ahly'), L('https://en.wikipedia.org/wiki/File:Zamalek_SC_logo.svg', 'Zamalek'), L('https://commons.wikimedia.org/wiki/File:PUBG_Mobile_simple_logo_black.png', 'PUBG Mobile'), L('https://en.wikipedia.org/wiki/File:Free_Fire_New_Logo.svg', 'Free Fire')];
-  return `<p><a href="#/">&larr; ${t('title')}</a></p><h1>حقوق الصور / Photo credits</h1>${credits()}${imageCredits()}<p class="cred-line">${t('marks')} ${allMarks.join(' · ')}</p>`;
+  return `<p><a href="#/">&larr; ${t('title')}</a></p><h1>حقوق الصور / Photo credits</h1>${credits()}${imageCredits()}<p class="cred-line">${t('marks')} ${allMarks.join(' · ')}</p><p class="cred-line">${esc(t('numSrc'))}</p>`;
 }
 function welcomeBox() {
   if (!st.welcome) return '';

@@ -151,3 +151,18 @@ html[dir=rtl] .sup-arrow { transform: scaleX(-1); }
 .faq-i summary::after { content: ''; width: 9px; height: 9px; border-inline-end: 2px solid var(--ds-ink-2); border-bottom: 2px solid var(--ds-ink-2); transform: rotate(45deg); transition: transform .2s; flex: none; }
 .faq-i[open] summary::after { transform: rotate(-135deg); }
 .faq-i p { margin: 0 0 14px; color: var(--ds-ink-2); line-height: 1.7; }
+
+.num-card { margin-top: 14px; border: 1px solid var(--ds-hairline); border-radius: 16px; background: var(--ds-raised); padding: 14px; }
+.num-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.num-head > div { display: grid; }
+.num-head span:not(.num-badge) { color: var(--ds-ink-2); font-size: 13px; }
+.num-badge { font-size: 24px; }
+.num-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.num-tbl th, .num-tbl td { padding: 9px 6px; border-top: 1px solid var(--ds-hairline); text-align: center; }
+.num-tbl thead th { border-top: 0; font-size: 13px; }
+.num-tbl tbody th { text-align: start; font-weight: 600; }
+.num-red { color: #c4313a; }
+.num-blue { color: #1f5fbf; }
+.num-win { font-weight: 800; font-size: 16px; }
+.num-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.num-chip { padding: 6px 12px; border-radius: 999px; background: var(--ds-surface, #eef0f4); font-size: 13px; font-weight: 600; }
