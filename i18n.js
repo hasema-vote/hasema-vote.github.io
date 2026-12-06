@@ -35,7 +35,7 @@ export const S = {
         'В каждом сравнении можно выбрать только один раз. После нажатия «Подтвердить» выбор фиксируется и его нельзя изменить.'),
     football: d('عالم الكورة', 'Football World', 'Mundo del fútbol', 'サッカーの世界', 'फुटबॉल की दुनिया', '足球世界', '축구 세계', 'Monde du football', 'Fußballwelt', 'Mundo do futebol', 'Мир футбола'),
     games: d('الألعاب', 'Games', 'Juegos', 'ゲーム', 'गेम्स', '游戏', '게임', 'Jeux', 'Spiele', 'Jogos', 'Игры'),
-    food: d('الأكل', 'Food', 'Comida', '食べ物', 'खाना', '美食', '음식', 'Nourriture', 'Essen', 'Comida', 'Еда'),
+    food: d('الأكلات والمشروبات', 'Food & Drinks', 'Comida y bebidas', '食べ物と飲み物', 'खाना और पेय', '美食与饮品', '음식과 음료', 'Nourriture et boissons', 'Essen und Getränke', 'Comida e bebidas', 'Еда и напитки'),
     sections: d('الأقسام', 'Sections', 'Secciones', 'セクション', 'सेक्शन', '板块', '섹션', 'Sections', 'Bereiche', 'Secções', 'Разделы'),
     themeAria: d('المظهر', 'Theme', 'Tema', 'テーマ', 'थीम', '主题', '테마', 'Thème', 'Design', 'Tema', 'Тема'),
     system: d('تلقائي', 'Auto', 'Automático', '自動', 'ऑटो', '自动', '자동', 'Auto', 'Automatisch', 'Automático', 'Авто'),

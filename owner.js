@@ -3,7 +3,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { st
 const root = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAMES = { 'messi-ronaldo': 'ميسي × رونالدو', 'real-barca': 'ريال × برشلونة', 'ahly-zamalek': 'الأهلي × الزمالك', 'pubg-ff': 'ببجي × فري فاير', 'vanilla-choc': 'فانيليا × شوكولاتة' };
-const BUILTIN_SECS = { football: 'عالم الكورة', games: 'الألعاب', food: 'الأكل' };
+const BUILTIN_SECS = { football: 'عالم الكورة', games: 'الألعاب', food: 'الأكلات والمشروبات' };
 const st = { fb: [], session: null, stats: null, msg: '', cmps: [], users: [], daily: [], visits: [], secs: [], dirty: false, busy: false };
 const fmtT = s => { try { return new Date(s).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return String(s); } };
 const cmpLabel = c => (c.builtin ? (NAMES[c.id] || c.id) : `${c.a_name || '؟'} × ${c.b_name || '؟'}`);
