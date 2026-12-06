@@ -27,15 +27,53 @@ const football = [
 const games = [{ id: 'pubg-ff', a: { key: 'pubg', img: img('pubg.png'), logo: true, wide: true }, b: { key: 'ff', img: img('ff.png'), logo: true, wide: true } }];
 const food = [{ id: 'vanilla-choc', a: { key: 'vanilla', img: img('vanilla.png') }, b: { key: 'chocolate', img: img('chocolate.png') } }];
 const DEFAULT_SECS = [{ id: 'football', name: 'عالم الكورة', pos: 10 }, { id: 'games', name: 'الألعاب', pos: 20 }, { id: 'food', name: 'الأكلات والمشروبات', pos: 30 }];
+const NEWGAMES = [
+  { id: 'gta5-6', a: { key: 'gta5', img: img('gta5.jpg'), big: true, fit: 'contain' }, b: { key: 'gta6', img: img('gta6.jpg'), big: true, fit: 'contain' } },
+  { id: 'fifa-pes', a: { key: 'fifa', img: img('fifa.jpg'), big: true, fit: 'contain' }, b: { key: 'pes', img: img('efootball.jpg'), big: true, fit: 'contain' } },
+];
+const NEWFOOD = [
+  { id: 'burger-pizza', a: { key: 'burger', img: img('burger.jpg'), big: true }, b: { key: 'pizza', img: img('pizza.jpg'), big: true } },
+  { id: 'ketchup-mayo', a: { key: 'ketchup', img: img('ketchup.jpg'), big: true }, b: { key: 'mayo', img: img('mayo.jpg'), big: true } },
+  { id: 'kunafa-basbousa', a: { key: 'kunafa', img: img('kunafa.jpg'), big: true }, b: { key: 'basbousa', img: img('basbousa.jpg'), big: true } },
+  { id: 'coffee-tea', a: { key: 'coffee', img: img('coffee.jpg'), big: true, fit: 'contain' }, b: { key: 'tea', img: img('tea.jpg'), big: true } },
+];
+const NEWSECS = {
+  devices: [
+  { id: 'ps-xbox', a: { key: 'ps', img: img('ps.jpg'), big: true, fit: 'contain' }, b: { key: 'xbox', img: img('xbox.jpg'), big: true, fit: 'contain' } },
+  { id: 'pc-laptop', a: { key: 'pc', img: img('pc.jpg'), big: true, fit: 'contain' }, b: { key: 'laptop', img: img('laptop.jpg'), big: true, fit: 'contain' } },
+  { id: 'iphone-android', a: { key: 'iphone', img: img('iphone.jpg'), big: true, fit: 'contain' }, b: { key: 'android', img: img('android.jpg'), big: true } },
+  ],
+  anime: [
+  { id: 'dbz-naruto', a: { key: 'dbz', img: img('dbz.jpg'), big: true }, b: { key: 'naruto', img: img('naruto.jpg'), big: true } },
+  ],
+  music: [
+  { id: 'amr-tamer', a: { key: 'amr', img: img('amr.jpg'), big: true, pos: '50% 50%' }, b: { key: 'tamer', img: img('tamer.jpg'), big: true, pos: '50% 50%' } },
+  { id: 'kabonga-morshedy', a: { key: 'kabonga', img: img('kabonga.jpg'), big: true, pos: '50% 50%' }, b: { key: 'morshedy', img: img('hamo.jpg'), big: true, pos: '50% 50%' } },
+  { id: 'rap-mahragan', a: { key: 'rap', img: img('rap.jpg'), big: true, fit: 'contain' }, b: { key: 'mahragan', img: img('concert.jpg'), big: true } },
+  ],
+  school: [
+  { id: 'ilmi-adabi', a: { key: 'ilmi', img: img('flask.svg'), logo: true }, b: { key: 'adabi', img: img('book.svg'), logo: true } },
+  { id: 'amm-bac', a: { key: 'amm', img: img('school.svg'), logo: true }, b: { key: 'bac', img: img('cap.svg'), logo: true } },
+  { id: 'sena-tegari', a: { key: 'sena', img: img('gear.svg'), logo: true }, b: { key: 'tegari', img: img('bag.svg'), logo: true } },
+  ],
+  misc: [
+  { id: 'summer-winter', a: { key: 'summer', img: img('summer.jpg'), big: true }, b: { key: 'winter', img: img('winter.jpg'), big: true } },
+  { id: 'home-out', a: { key: 'home', img: img('living.jpg'), big: true }, b: { key: 'out', img: img('street.jpg'), big: true } },
+  ]
+};
+const NEWSEC_LIST = [{ id: 'devices', name: 'الأجهزة', pos: 40 }, { id: 'anime', name: 'أنمي', pos: 50 }, { id: 'music', name: 'موسيقى', pos: 60 }, { id: 'school', name: 'مدرسة وحياة', pos: 70 }, { id: 'misc', name: 'عشوائيات', pos: 80 }];
 const builtins = {}; [...football, ...games, ...food].forEach(c => { builtins[c.id] = c; });
-let secs = DEFAULT_SECS.slice();
+let secs = DEFAULT_SECS.concat(NEWSEC_LIST);
 let tabs = [];
-let sections = { football: [], games: [], food: [] };
+let sections = { football: [], games: [], food: [], devices: [], anime: [], music: [], school: [], misc: [] };
 const secLabel = id => (S[id] ? t(id) : ((secs.find(x => x.id === id) || {}).name || id));
 function buildTabs() { tabs = secs.map((s, i) => ({ to: i === 0 ? '/' : '/' + s.id, key: s.id })); }
 async function loadSections() {
   const { data, error } = await sb.from('sections').select('id,name,pos,published').eq('published', true).order('pos');
-  if (!error && data && data.length) { secs = data.map(r => ({ id: r.id, name: r.name, pos: Number(r.pos) || 0 })); sections = {}; secs.forEach(s => { sections[s.id] = []; }); }
+  if (!error && data && data.length) secs = data.map(r => ({ id: r.id, name: r.name, pos: Number(r.pos) || 0 }));
+  NEWSEC_LIST.forEach(ns => { if (!secs.some(s => s.id === ns.id)) secs.push(ns); });
+  secs.sort((a, b) => (Number(a.pos) || 0) - (Number(b.pos) || 0));
+  sections = {}; secs.forEach(s => { sections[s.id] = []; });
   buildTabs();
 }
 function applyRows(rows) {
@@ -50,6 +88,11 @@ function applyRows(rows) {
 async function loadComparisons() {
   const { data, error } = await sb.from('comparisons').select('id,section,pos,a_name,b_name,a_img,b_img,builtin,published').eq('published', true);
   if (!error && data) applyRows(data);
+  const local = Object.assign({ games: NEWGAMES, food: NEWFOOD }, NEWSECS);
+  Object.keys(local).forEach(sec => {
+    const cur = sections[sec] || (sections[sec] = []);
+    local[sec].forEach(c => { if (!cur.some(x => x.id === c.id)) cur.push(c); });
+  });
 }
 let imgCredits = [];
 async function loadImageCredits() {
@@ -120,7 +163,7 @@ async function loadResult(cid) {
 }
 
 function side(s, tone, on) {
-  const emblem = s.img ? `<span class="cmp-emblem${s.logo ? ' is-logo' : ''}${s.wide ? ' is-wide' : ''}"><img src="${s.img}" alt="${esc(nm(s))}"></span>` : '';
+  const emblem = s.img ? `<span class="cmp-emblem${s.logo ? ' is-logo' : ''}${s.wide ? ' is-wide' : ''}${s.big ? ' is-big' : ''}${s.fit === 'contain' ? ' is-contain' : ''}"><img src="${s.img}" alt="${esc(nm(s))}"${s.pos ? ` style="object-position:${s.pos}"` : ''}></span>` : '';
   return `<div class="cmp-side cmp-${tone}${on ? ' is-on' : ''}">${emblem}<span class="cmp-name">${esc(nm(s))}</span>${s.sub ? `<span class="cmp-sub">${esc(n(s.sub))}</span>` : ''}${on ? `<span class="cmp-tick">${t('tick')}</span>` : ''}</div>`;
 }
 function resultsBlock(c) {
@@ -213,6 +256,7 @@ const ART = {
   food: '<defs><linearGradient id="gfd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9c9"/><stop offset="1" stop-color="#ffc98f"/></linearGradient></defs><rect width="400" height="150" fill="url(#gfd)"/><ellipse cx="200" cy="138" rx="150" ry="7" fill="#7a4a1d" opacity=".2"/><g><path d="M96 60h72l-8 62a8 8 0 0 1-8 7h-40a8 8 0 0 1-8-7z" fill="#f2fbff" stroke="#8fb8cf" stroke-width="3"/><path d="M101 78h62l-6.5 44a6 6 0 0 1-6 5h-37a6 6 0 0 1-6-5z" fill="#ff9f1c"/><ellipse cx="132" cy="78" rx="31" ry="5" fill="#ffb84d"/><circle cx="118" cy="96" r="3" fill="#fff" opacity=".7"/><circle cx="141" cy="108" r="2.5" fill="#fff" opacity=".7"/><circle cx="127" cy="114" r="2" fill="#fff" opacity=".6"/><path d="M152 28l-12 50" stroke="#e63946" stroke-width="8" stroke-linecap="round"/><path d="M152 28l-12 50" stroke="#ff7b7b" stroke-width="3" stroke-linecap="round"/><circle cx="96" cy="62" r="12" fill="#ffe066" stroke="#e0b800" stroke-width="2"/><path d="M96 50v24M84 62h24M87 53l18 18M105 53l-18 18" stroke="#e0b800" stroke-width="1.4" opacity=".65"/></g><g><path d="M222 78c0-26 20-40 50-40s50 14 50 40z" fill="#d9903d" stroke="#a8631d" stroke-width="2.5"/><g fill="#fff3d6"><ellipse cx="250" cy="52" rx="3" ry="1.8"/><ellipse cx="272" cy="46" rx="3" ry="1.8"/><ellipse cx="293" cy="54" rx="3" ry="1.8"/><ellipse cx="262" cy="62" rx="3" ry="1.8"/><ellipse cx="284" cy="65" rx="3" ry="1.8"/></g><path d="M218 80q8 8 16 0t16 0 16 0 16 0 16 0 16 0 8 0v6H218z" fill="#6cc04a" stroke="#3f8f2a" stroke-width="1.5"/><rect x="222" y="86" width="100" height="9" fill="#d62839" rx="3"/><path d="M222 95h100l-6 8h-88z" fill="#ffc83d"/><rect x="224" y="101" width="96" height="13" rx="6" fill="#5b3220" stroke="#3a1f12" stroke-width="2"/><path d="M222 116h100c0 12-10 18-26 18h-48c-16 0-26-6-26-18z" fill="#d9903d" stroke="#a8631d" stroke-width="2.5"/></g>',
   other: '<defs><linearGradient id="gge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d62839"/><stop offset="1" stop-color="#1f5fd1"/></linearGradient></defs><rect width="400" height="150" fill="url(#gge)"/><text x="200" y="98" text-anchor="middle" font-size="64" font-weight="800" fill="#fff" font-family="sans-serif" direction="ltr">VS</text>',
 };
+Object.assign(ART, {"devices": "<defs><linearGradient id=\"g750\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1e3a5f\"/><stop offset=\"1\" stop-color=\"#3b82c4\"/></linearGradient></defs><rect width=\"400\" height=\"150\" fill=\"url(#g750)\"/><rect x=\"60\" y=\"38\" width=\"130\" height=\"80\" rx=\"8\" fill=\"#10151f\" stroke=\"#cfe3f7\" stroke-width=\"4\"/><rect x=\"68\" y=\"46\" width=\"114\" height=\"64\" fill=\"#4dd0e1\" opacity=\".7\"/><path d=\"M40 124h170l-10 10H50z\" fill=\"#cfe3f7\"/><rect x=\"250\" y=\"30\" width=\"62\" height=\"104\" rx=\"12\" fill=\"#10151f\" stroke=\"#f1f5f9\" stroke-width=\"4\"/><rect x=\"257\" y=\"42\" width=\"48\" height=\"76\" rx=\"3\" fill=\"#ffd54f\" opacity=\".85\"/><circle cx=\"281\" cy=\"126\" r=\"3.5\" fill=\"#f1f5f9\"/>", "anime": "<defs><linearGradient id=\"g506\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7b2d8e\"/><stop offset=\"1\" stop-color=\"#e8553a\"/></linearGradient></defs><rect width=\"400\" height=\"150\" fill=\"url(#g506)\"/><g fill=\"#fff\" opacity=\".2\"><circle cx=\"60\" cy=\"30\" r=\"3\"/><circle cx=\"340\" cy=\"26\" r=\"4\"/><circle cx=\"320\" cy=\"124\" r=\"3\"/></g><circle cx=\"130\" cy=\"75\" r=\"46\" fill=\"#ffd8a8\" stroke=\"#2b1d12\" stroke-width=\"3\"/><path d=\"M84 66l14-34 14 22 14-30 14 28 14-24 12 36z\" fill=\"#1a1a2e\" stroke=\"#000\" stroke-width=\"2\"/><circle cx=\"113\" cy=\"82\" r=\"7\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\"/><circle cx=\"147\" cy=\"82\" r=\"7\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\"/><circle cx=\"114\" cy=\"83\" r=\"3.5\" fill=\"#000\"/><circle cx=\"148\" cy=\"83\" r=\"3.5\" fill=\"#000\"/><path d=\"M118 100q12 8 24 0\" stroke=\"#000\" stroke-width=\"3\" fill=\"none\"/><g transform=\"translate(290 75)\"><path d=\"M0-42l10 28 30-4-20 22 16 26-28-10-20 22-2-30-28-10 26-14z\" fill=\"#cfd6e0\" stroke=\"#4b5563\" stroke-width=\"3\" transform=\"scale(.9)\"/><circle r=\"8\" fill=\"#4b5563\"/></g>", "music": "<defs><linearGradient id=\"g575\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#121a3a\"/><stop offset=\"1\" stop-color=\"#6a2cc8\"/></linearGradient></defs><rect width=\"400\" height=\"150\" fill=\"url(#g575)\"/><g fill=\"#fff\" opacity=\".18\"><circle cx=\"50\" cy=\"28\" r=\"3\"/><circle cx=\"350\" cy=\"36\" r=\"2.5\"/><circle cx=\"330\" cy=\"120\" r=\"3\"/></g><path d=\"M130 100V40l120-16v60\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\" stroke-linejoin=\"round\"/><ellipse cx=\"112\" cy=\"104\" rx=\"22\" ry=\"16\" fill=\"#ffd54f\"/><ellipse cx=\"232\" cy=\"88\" rx=\"22\" ry=\"16\" fill=\"#ffd54f\"/><path d=\"M290 50q16 14 0 28M308 40q26 24 0 48\" fill=\"none\" stroke=\"#4dd0e1\" stroke-width=\"5\" stroke-linecap=\"round\"/>", "school": "<defs><linearGradient id=\"g260\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1b7f5c\"/><stop offset=\"1\" stop-color=\"#8fd18a\"/></linearGradient></defs><rect width=\"400\" height=\"150\" fill=\"url(#g260)\"/><rect x=\"90\" y=\"40\" width=\"140\" height=\"84\" rx=\"4\" fill=\"#0f3d2e\" stroke=\"#c58a4a\" stroke-width=\"6\"/><path d=\"M110 70h60M110 90h90\" stroke=\"#fff\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\".85\"/><path d=\"M262 120V54l30-12 30 12v66z\" fill=\"#ffd54f\" stroke=\"#a8631d\" stroke-width=\"3\"/><path d=\"M262 120v-66M292 120V42M322 120V54\" stroke=\"#a8631d\" stroke-width=\"2\"/><circle cx=\"292\" cy=\"68\" r=\"9\" fill=\"#fff\" stroke=\"#a8631d\" stroke-width=\"2\"/><path d=\"M80 130h250\" stroke=\"#c58a4a\" stroke-width=\"5\"/>", "misc": "<defs><linearGradient id=\"g5\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f59e0b\"/><stop offset=\"1\" stop-color=\"#ef4444\"/></linearGradient></defs><rect width=\"400\" height=\"150\" fill=\"url(#g5)\"/><circle cx=\"90\" cy=\"45\" r=\"22\" fill=\"#fff3a0\"/><g stroke=\"#fff3a0\" stroke-width=\"4\" stroke-linecap=\"round\"><path d=\"M90 10v8M90 72v8M55 45h8M117 45h8M65 20l6 6M109 64l6 6M115 20l-6 6M71 64l-6 6\"/></g><path d=\"M200 120c0-24 18-44 44-44 6-16 26-24 44-10 20 0 34 16 34 34 0 8-4 14-10 20z\" fill=\"#fff\" opacity=\".9\"/><g stroke=\"#ffd54f\" stroke-width=\"5\" stroke-linecap=\"round\"><path d=\"M240 130l-6 14M262 130l-6 14M284 130l-6 14\"/></g><text x=\"200\" y=\"64\" text-anchor=\"middle\" font-size=\"40\" font-weight=\"800\" fill=\"#fff\" font-family=\"sans-serif\" opacity=\".0\">?</text>"});
 const art = id => `<svg class="art" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true">${ART[id] || ART.other}</svg>`;
 function toolsBar() {
   const cur = lang();

@@ -166,3 +166,9 @@ html[dir=rtl] .sup-arrow { transform: scaleX(-1); }
 .num-win { font-weight: 800; font-size: 16px; }
 .num-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .num-chip { padding: 6px 12px; border-radius: 999px; background: var(--ds-surface, #eef0f4); font-size: 13px; font-weight: 600; }
+
+.cmp-emblem.is-big { width: 100%; height: 150px; border-radius: 12px; background: #fff; }
+.cmp-emblem.is-big img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.cmp-emblem.is-big.is-contain img { object-fit: contain; object-position: center; padding: 6px; box-sizing: border-box; }
+.cmp-side:has(.is-big) { padding: 8px; }
+@media (min-width: 768px) { .cmp-emblem.is-big { height: 200px; } }
