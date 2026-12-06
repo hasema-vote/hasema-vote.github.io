@@ -91,7 +91,7 @@ async function loadComparisons() {
   const local = Object.assign({ games: NEWGAMES, food: NEWFOOD }, NEWSECS);
   Object.keys(local).forEach(sec => {
     const cur = sections[sec] || (sections[sec] = []);
-    local[sec].forEach(c => { if (!cur.some(x => x.id === c.id)) cur.push(c); });
+    local[sec].forEach(c => { const i = cur.findIndex(x => x.id === c.id); if (i >= 0) cur[i] = c; else cur.push(c); });
   });
 }
 let imgCredits = [];
