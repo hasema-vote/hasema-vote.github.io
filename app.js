@@ -128,7 +128,8 @@ function logView(vp) {
     if (st.session && st.session.user && st.session.user.id === ADMIN_UID) return;
     let ref = '';
     try { if (document.referrer && document.referrer.indexOf(location.origin) !== 0) ref = new URL(document.referrer).hostname.slice(0, 120); } catch (e) {}
-    sb.rpc('track_view', { p_path: vp.slice(0, 200), p_ref: ref, p_vid: VID }).catch(() => {});
+    const pr = sb.rpc('track_view', { p_path: vp.slice(0, 200), p_ref: ref, p_vid: VID });
+    if (pr && pr.then) Promise.resolve(pr).then(function () {}, function () {});
   } catch (e) {}
 }
 const route = () => { const h = location.hash.replace(/^#/, '') || '/'; return tabs.find(x => x.to === h) || tabs[0] || { to: '/', key: 'football' }; };
