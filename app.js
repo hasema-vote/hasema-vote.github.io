@@ -95,6 +95,7 @@ async function loadComparisons() {
   });
 }
 let imgCredits = [];
+function markCmpReady() { cmpDataReady = true; }
 async function loadImageCredits() {
   const { data, error } = await sb.from('comparisons').select('id,a_name,b_name,a_img,a_img_src,a_img_credit,b_img,b_img_src,b_img_credit').eq('published', true);
   if (!error && data) imgCredits = data.filter(r => r.a_img || r.b_img);
@@ -312,8 +313,9 @@ function sectionPage(id) {
   const list = byVotes(sections[id] || []);
   return `<p class="backlink"><a href="#/sections">&larr; ${esc(t('navSections'))}</a></p><div class="sec-banner">${art(id)}</div><h1>${esc(secLabel(id))}</h1>${list.length ? `<ul class="cmp-rows">${list.map(c => `<li><a href="/c/${encodeURIComponent(c.id)}/"><span class="row-t"><b>${esc(cmpTitle(c))}</b><span>${esc(cntLine(c))}</span></span>${st.mine[c.id] ? `<span class="row-badge">${esc(t('votedBadge'))}</span>` : `<span class="row-go">${esc(t('openVote'))}</span>`}</a></li>`).join('')}</ul>` : `<p class="intro">${esc(t('noneInSection'))}</p>`}`;
 }
+let cmpDataReady = false;
 function cmpPage(id) {
-  const f = findCmp(id); if (!f) return sectionsPage();
+  const f = findCmp(id); if (!f) return cmpDataReady ? sectionsPage() : `<p class="intro" aria-busy="true">…</p>`;
   return `<p class="backlink"><a href="#/s/${encodeURIComponent(f.sec)}">&larr; ${esc(secLabel(f.sec))}</a></p><div class="cmp-list">${compare(f.c)}</div>`;
 }
 function mePage() {
@@ -468,7 +470,7 @@ if (!CMP_PATH && location.hash.indexOf('#/c/') === 0) {
   const legacyId = decodeURIComponent(location.hash.slice(4).split('?')[0].split('/')[0]);
   if (legacyId) location.replace('/c/' + encodeURIComponent(legacyId) + '/');
 }
-loadSections().then(loadComparisons).then(loadImageCredits).then(loadTotals).then(render).catch(() => render());
+loadSections().then(loadComparisons).then(() => { markCmpReady(); return loadImageCredits(); }).then(loadTotals).then(render).catch(() => render());
 render();
 
 // live results: poll counts only (no personal data) while the tab is visible
