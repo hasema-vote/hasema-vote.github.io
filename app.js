@@ -379,7 +379,7 @@ function render() {
   if (r.name === 'credits') { body = creditsPage(); nav = 'account'; }
   else if (r.name === 'sections') { body = sectionsPage(); nav = 'sections'; }
   else if (r.name === 'section') { body = sectionPage(r.id); nav = 'sections'; }
-  else if (r.name === 'cmp') { body = cmpPage(r.id); nav = 'sections'; }
+  else if (r.name === 'cmp') { body = cmpPage(r.id); nav = 'home'; }
   else if (r.name === 'me') { body = mePage(); nav = 'me'; }
   else if (r.name === 'account') { body = accountPage(); nav = 'account'; }
   else if (r.name === 'support') { body = supportPage(); nav = 'support'; }
