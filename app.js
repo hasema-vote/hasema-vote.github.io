@@ -52,9 +52,9 @@ const NEWSECS = {
   { id: 'rap-mahragan', a: { key: 'rap', img: img('rap.jpg'), big: true, fit: 'contain' }, b: { key: 'mahragan', img: img('concert.jpg'), big: true } },
   ],
   school: [
-  { id: 'ilmi-adabi', a: { key: 'ilmi' }, b: { key: 'adabi' } },
-  { id: 'amm-bac', a: { key: 'amm' }, b: { key: 'bac' } },
-  { id: 'sena-tegari', a: { key: 'sena' }, b: { key: 'tegari' } },
+  { id: 'ilmi-adabi', a: { key: 'ilmi', img: img('flask.svg'), logo: true }, b: { key: 'adabi', img: img('book.svg'), logo: true } },
+  { id: 'amm-bac', a: { key: 'amm', img: img('school.svg'), logo: true }, b: { key: 'bac', img: img('cap.svg'), logo: true } },
+  { id: 'sena-tegari', a: { key: 'sena', img: img('gear.svg'), logo: true }, b: { key: 'tegari', img: img('bag.svg'), logo: true } },
   ],
   misc: [
   { id: 'summer-winter', a: { key: 'summer', img: img('summer.jpg'), big: true }, b: { key: 'winter', img: img('winter.jpg'), big: true } },
@@ -186,6 +186,8 @@ function numbersCard(c) {
   <table class="num-tbl"><thead><tr><th></th><th class="num-red">${esc(nm(c.a))}</th><th class="num-blue">${esc(nm(c.b))}</th></tr></thead><tbody>${rows.map(([k, x, y]) => `<tr><th scope="row">${esc(t(k))}</th><td dir="ltr" class="${x > y ? 'num-win num-red' : ''}">${x}</td><td dir="ltr" class="${y > x ? 'num-win num-blue' : ''}">${y}</td></tr>`).join('')}</tbody></table>
   <div class="num-chips">${peopleChip}<span class="num-chip">${esc(numChip)}</span></div></div>`;
 }
+const totalVotes = () => Object.keys(totals).reduce((n, k) => n + (Number(totals[k]) || 0), 0);
+const byVotes = list => list.slice().sort((x, y) => ((Number(totals[y.id]) || 0) - (Number(totals[x.id]) || 0)) || ((Number(x.pos) || 0) - (Number(y.pos) || 0)));
 const siteUrl = () => location.origin + location.pathname;
 const cmpUrl = id => location.origin + location.pathname + '#/c/' + encodeURIComponent(id);
 const SHARE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.6l6.8 3.9M15.4 6.5l-6.8 3.9"/></svg>';
@@ -298,15 +300,15 @@ function toolsBar() {
 }
 const cntLine = c => (totals[c.id] != null ? t('votesN', { n: totals[c.id] }) : '');
 function homePage() {
-  const blocks = secs.map(s => { const list = sections[s.id] || []; return list.length ? `<h2>${esc(secLabel(s.id))}</h2><div class="cmp-list">${list.map(compare).join('')}</div>` : ''; }).join('');
-  return `<h1>${t('title')}</h1><p class="idea-box">${esc(t('homeIdea'))}</p><p class="intro">${t('intro')}</p>${toolsBar()}${st.session ? '' : `<p class="note guest-hint">${esc(t('guestHint'))} <a href="#/account">${esc(t('navAccount'))}</a></p>`}${blocks}`;
+  const blocks = secs.map(s => { const list = byVotes(sections[s.id] || []); return list.length ? `<h2>${esc(secLabel(s.id))}</h2><div class="cmp-list">${list.map(compare).join('')}</div>` : ''; }).join('');
+  return `<h1>${t('title')}</h1><p class="idea-box">${esc(t('homeIdea'))}</p>${totalVotes() ? `<p class="total-votes">${esc(t('totalVotes', { n: totalVotes() }))}</p>` : ''}<p class="intro">${t('intro')}</p>${toolsBar()}${st.session ? '' : `<p class="note guest-hint">${esc(t('guestHint'))} <a href="#/account">${esc(t('navAccount'))}</a></p>`}${blocks}`;
 }
 function sectionsPage() {
   return `<h1>${esc(t('sectionsTitle'))}</h1><p class="intro">${esc(t('sectionsIntro'))}</p><div class="sec-grid">${secs.map(s => `<a class="sec-card" href="#/s/${encodeURIComponent(s.id)}">${art(s.id)}<span class="sec-meta"><b>${esc(secLabel(s.id))}</b><span>${esc(t('cmpsN', { n: (sections[s.id] || []).length }))}</span></span></a>`).join('')}</div>`;
 }
 function sectionPage(id) {
   const s = secs.find(x => x.id === id); if (!s) return sectionsPage();
-  const list = sections[id] || [];
+  const list = byVotes(sections[id] || []);
   return `<p class="backlink"><a href="#/sections">&larr; ${esc(t('navSections'))}</a></p><div class="sec-banner">${art(id)}</div><h1>${esc(secLabel(id))}</h1>${list.length ? `<ul class="cmp-rows">${list.map(c => `<li><a href="#/c/${encodeURIComponent(c.id)}"><span class="row-t"><b>${esc(cmpTitle(c))}</b><span>${esc(cntLine(c))}</span></span>${st.mine[c.id] ? `<span class="row-badge">${esc(t('votedBadge'))}</span>` : `<span class="row-go">${esc(t('openVote'))}</span>`}</a></li>`).join('')}</ul>` : `<p class="intro">${esc(t('noneInSection'))}</p>`}`;
 }
 let cmpDataReady = false;
