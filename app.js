@@ -18,7 +18,7 @@ try { Promise.resolve(sb.rpc('track_visit', { p_device: did })).catch(() => {});
 const root = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const img = f => `/img/${f}`;
+const img = f => `img/${f}`;
 const football = [
   { id: 'messi-ronaldo', a: { key: 'messi', img: img('messi.jpg'), sub: 'argentina' }, b: { key: 'ronaldo', img: img('ronaldo2.jpg'), sub: 'portugal' } },
   { id: 'real-barca', a: { key: 'real', img: img('real.png'), logo: true, sub: 'spain' }, b: { key: 'barca', img: img('barca.png'), logo: true, sub: 'spain' } },
@@ -95,7 +95,6 @@ async function loadComparisons() {
   });
 }
 let imgCredits = [];
-function markCmpReady() { cmpDataReady = true; }
 async function loadImageCredits() {
   const { data, error } = await sb.from('comparisons').select('id,a_name,b_name,a_img,a_img_src,a_img_credit,b_img,b_img_src,b_img_credit').eq('published', true);
   if (!error && data) imgCredits = data.filter(r => r.a_img || r.b_img);
@@ -120,10 +119,8 @@ const lang = () => (st.pref !== 'auto' && LANGS.includes(st.pref)) ? st.pref : d
 const t = (k, v = {}) => fmt(S[k][lang()], v);
 const n = k => NAMES[k][lang()];
 const nm = s => (s.text != null ? s.text : n(s.key));
-const CMP_PATH = (() => { const m = location.pathname.match(/^\/c\/([^/]+)\/?$/); return m ? decodeURIComponent(m[1]) : null; })();
 const route = () => { const h = location.hash.replace(/^#/, '') || '/'; return tabs.find(x => x.to === h) || tabs[0] || { to: '/', key: 'football' }; };
 function parseRoute() {
-  if (CMP_PATH) return { name: 'cmp', id: CMP_PATH };
   const h = location.hash.replace(/^#/, '') || '/';
   if (h === '/credits') return { name: 'credits' };
   if (h === '/sections') return { name: 'sections' };
@@ -188,7 +185,7 @@ function numbersCard(c) {
   <div class="num-chips">${peopleChip}<span class="num-chip">${esc(numChip)}</span></div></div>`;
 }
 const siteUrl = () => location.origin + location.pathname;
-const cmpUrl = id => location.origin + '/c/' + encodeURIComponent(id) + '/';
+const cmpUrl = id => location.origin + location.pathname + '#/c/' + encodeURIComponent(id);
 const SHARE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.6l6.8 3.9M15.4 6.5l-6.8 3.9"/></svg>';
 const shareBtn = (kind, id) => `<button type="button" class="share-btn" data-share="${kind}${id ? '|' + esc(id) : ''}">${SHARE_ICON}<span>${esc(t('shareLabel'))}</span></button>`;
 const sharePayload = (kind, id) => {
@@ -214,8 +211,6 @@ function shareFallbackBox() {
   const wa = 'https://wa.me/?text=' + encodeURIComponent(st.share.msg);
   return `<div class="welcome-wrap share-wrap" id="sharefb" role="dialog" aria-modal="true" aria-labelledby="sharefb-t"><div class="welcome share-fb"><h2 id="sharefb-t">${esc(t('shareTitle'))}</h2><p class="share-fb-link" dir="auto">${esc(st.share.msg)}</p><a class="btn share-wa" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('shareWhatsApp'))}</a><button type="button" class="btn ghost" data-act="share-close">${esc(t('shareClose'))}</button></div></div>`;
 }
-const totalVotes = () => Object.keys(totals).reduce((n, k) => n + (Number(totals[k]) || 0), 0);
-const byVotes = list => list.slice().sort((x, y) => ((Number(totals[y.id]) || 0) - (Number(totals[x.id]) || 0)) || ((Number(x.pos) || 0) - (Number(y.pos) || 0)));
 function compare(c) {
   const locked = st.mine[c.id];
   const cur = locked || st.pending[c.id];
@@ -301,21 +296,19 @@ function toolsBar() {
 }
 const cntLine = c => (totals[c.id] != null ? t('votesN', { n: totals[c.id] }) : '');
 function homePage() {
-  const blocks = secs.map(s => { const list = byVotes(sections[s.id] || []); return list.length ? `<h2>${esc(secLabel(s.id))}</h2><div class="cmp-list">${list.map(compare).join('')}</div>` : ''; }).join('');
-  const tv = totalVotes();
-  return `<h1>${t('title')}</h1><p class="idea-box">${esc(t('homeIdea'))}</p>${tv ? `<p class="total-votes">${esc(t('totalVotes', { n: tv }))}</p>` : ''}<p class="intro">${t('intro')}</p>${toolsBar()}${st.session ? '' : `<p class="note guest-hint">${esc(t('guestHint'))} <a href="#/account">${esc(t('navAccount'))}</a></p>`}${blocks}`;
+  const blocks = secs.map(s => { const list = sections[s.id] || []; return list.length ? `<h2>${esc(secLabel(s.id))}</h2><div class="cmp-list">${list.map(compare).join('')}</div>` : ''; }).join('');
+  return `<h1>${t('title')}</h1><p class="idea-box">${esc(t('homeIdea'))}</p><p class="intro">${t('intro')}</p>${toolsBar()}${st.session ? '' : `<p class="note guest-hint">${esc(t('guestHint'))} <a href="#/account">${esc(t('navAccount'))}</a></p>`}${blocks}`;
 }
 function sectionsPage() {
   return `<h1>${esc(t('sectionsTitle'))}</h1><p class="intro">${esc(t('sectionsIntro'))}</p><div class="sec-grid">${secs.map(s => `<a class="sec-card" href="#/s/${encodeURIComponent(s.id)}">${art(s.id)}<span class="sec-meta"><b>${esc(secLabel(s.id))}</b><span>${esc(t('cmpsN', { n: (sections[s.id] || []).length }))}</span></span></a>`).join('')}</div>`;
 }
 function sectionPage(id) {
   const s = secs.find(x => x.id === id); if (!s) return sectionsPage();
-  const list = byVotes(sections[id] || []);
-  return `<p class="backlink"><a href="#/sections">&larr; ${esc(t('navSections'))}</a></p><div class="sec-banner">${art(id)}</div><h1>${esc(secLabel(id))}</h1>${list.length ? `<ul class="cmp-rows">${list.map(c => `<li><a href="/c/${encodeURIComponent(c.id)}/"><span class="row-t"><b>${esc(cmpTitle(c))}</b><span>${esc(cntLine(c))}</span></span>${st.mine[c.id] ? `<span class="row-badge">${esc(t('votedBadge'))}</span>` : `<span class="row-go">${esc(t('openVote'))}</span>`}</a></li>`).join('')}</ul>` : `<p class="intro">${esc(t('noneInSection'))}</p>`}`;
+  const list = sections[id] || [];
+  return `<p class="backlink"><a href="#/sections">&larr; ${esc(t('navSections'))}</a></p><div class="sec-banner">${art(id)}</div><h1>${esc(secLabel(id))}</h1>${list.length ? `<ul class="cmp-rows">${list.map(c => `<li><a href="#/c/${encodeURIComponent(c.id)}"><span class="row-t"><b>${esc(cmpTitle(c))}</b><span>${esc(cntLine(c))}</span></span>${st.mine[c.id] ? `<span class="row-badge">${esc(t('votedBadge'))}</span>` : `<span class="row-go">${esc(t('openVote'))}</span>`}</a></li>`).join('')}</ul>` : `<p class="intro">${esc(t('noneInSection'))}</p>`}`;
 }
-let cmpDataReady = false;
 function cmpPage(id) {
-  const f = findCmp(id); if (!f) return cmpDataReady ? sectionsPage() : `<p class="intro" aria-busy="true">…</p>`;
+  const f = findCmp(id); if (!f) return sectionsPage();
   return `<p class="backlink"><a href="#/s/${encodeURIComponent(f.sec)}">&larr; ${esc(secLabel(f.sec))}</a></p><div class="cmp-list">${compare(f.c)}</div>`;
 }
 function mePage() {
@@ -389,18 +382,6 @@ function render() {
   else if (r.name === 'faq') { body = faqPage(); nav = 'support'; }
   else { body = homePage(); nav = 'home'; }
   root.innerHTML = body + botbar(nav) + (r.name === 'credits' ? '' : welcomeBox()) + shareFallbackBox();
-  if (CMP_PATH) {
-    const f = findCmp(CMP_PATH);
-    const intro = document.getElementById('cmp-intro');
-    if (f && intro) intro.textContent = t('cmpIntro', { sec: secLabel(f.sec), a: nm(f.c.a), b: nm(f.c.b) });
-    const rt = document.getElementById('rel-t'); if (rt) rt.textContent = t('relTitle');
-    const rm = document.getElementById('rel-more'); if (rm) rm.textContent = t('relMore');
-    document.querySelectorAll('[data-cid]').forEach(el => {
-      const x = findCmp(el.getAttribute('data-cid'));
-      if (x) el.textContent = `${nm(x.c.a)} × ${nm(x.c.b)}`;
-    });
-    document.querySelectorAll('.rel-n[data-n]').forEach(el => { el.textContent = t('votesN', { n: el.getAttribute('data-n') }); });
-  }
   if (active) { const el = root.querySelector(`[name="${active}"]`); if (el) el.focus(); }
   else if (st.welcome) { const wb = root.querySelector('[data-act="welcome-ok"]'); if (wb) wb.focus(); }
 }
@@ -458,19 +439,12 @@ root.addEventListener('click', async e => {
 });
 root.addEventListener('keydown', e => { if (e.key === 'Escape' && st.welcome) { e.preventDefault(); return closeWelcome(); } if (e.key === 'Enter' && e.target.closest('.auth-form')) { e.preventDefault(); doAuth('login'); } });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => st.theme === 'system' && render());
-window.addEventListener('hashchange', () => {
-  if (CMP_PATH) { const h = location.hash.replace(/^#/, ''); location.replace('/#' + (h || '/')); return; }
-  if (!location.hash.startsWith('#/support/')) { ['idea', 'problem'].forEach(k => { st.sup[k].ok = false; }); } render(); window.scrollTo(0, 0);
-});
+window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#/support/')) { ['idea', 'problem'].forEach(k => { st.sup[k].ok = false; }); } render(); window.scrollTo(0, 0); });
 sb.auth.onAuthStateChange((ev, session) => {
   const was = st.session && st.session.user.id; st.session = session;
   if (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(async () => { if ((session && session.user.id) !== was || ev === 'INITIAL_SESSION') { st.pending = {}; st.authMsg = ''; await loadMine(); } render(); }, 0);
 });
-if (!CMP_PATH && location.hash.indexOf('#/c/') === 0) {
-  const legacyId = decodeURIComponent(location.hash.slice(4).split('?')[0].split('/')[0]);
-  if (legacyId) location.replace('/c/' + encodeURIComponent(legacyId) + '/');
-}
-loadSections().then(loadComparisons).then(() => { markCmpReady(); return loadImageCredits(); }).then(loadTotals).then(render).catch(() => render());
+loadSections().then(loadComparisons).then(loadImageCredits).then(loadTotals).then(render).catch(() => render());
 render();
 
 // live results: poll counts only (no personal data) while the tab is visible

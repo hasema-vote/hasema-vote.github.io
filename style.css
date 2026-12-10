@@ -173,22 +173,11 @@ html[dir=rtl] .sup-arrow { transform: scaleX(-1); }
 .cmp-side:has(.is-big) { padding: 8px; }
 @media (min-width: 768px) { .cmp-emblem.is-big { height: 200px; } }
 
-/* share button + total votes */
+/* share button */
 .share-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:6px 0 0;padding:12px 14px;border:1.5px solid var(--ds-ink);border-radius:10px;background:var(--ds-raised);color:var(--ds-ink);font-weight:600;font-size:15px;line-height:1.45;text-align:center;cursor:pointer}
 .share-btn svg{flex:0 0 auto}
 .share-btn:active{opacity:.75}
-.total-votes{margin:0 0 14px;font-size:14.5px;font-weight:600;color:var(--ds-ink-2)}
 .share-block{margin-top:18px}
 .share-fb{text-align:center}
 .share-fb-link{margin:0!important;padding:10px;border:1px solid var(--ds-hairline);border-radius:8px;background:var(--ds-page);color:var(--ds-ink-2)!important;font-size:13px;white-space:pre-wrap;word-break:break-word;text-align:start!important}
 .share-wa{justify-self:center;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 18px}
-
-/* per-comparison pages */
-.related{margin:28px 0 0;padding-top:18px;border-top:1px solid var(--ds-hairline)}
-.related h2{font-size:17px;margin:0 0 10px}
-.rel-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.rel-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--ds-hairline);border-radius:10px;background:var(--ds-raised)}
-.rel-list a{display:block;flex:1;padding:12px 14px;text-decoration:none;font-weight:600;font-size:15px}
-.rel-n{padding:0 14px;font-size:12.5px;color:var(--ds-ink-2);white-space:nowrap}
-.rel-more{margin:12px 0 0;font-size:14px}
-.rel-more a{color:var(--ds-ink-2)}
