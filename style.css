@@ -1,4 +1,4 @@
-/*t*/*{box-sizing:border-box}
+*{box-sizing:border-box}
 :root{--ds-page:#fbf9fa;--ds-ink:#251f21;--ds-ink-2:#6d6469;--ds-hairline:#e4dfe1;--ds-raised:#fff}
 html,body{margin:0;min-height:100%}
 body{background:var(--ds-page);color:var(--ds-ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Arabic","Noto Sans JP","Noto Sans KR","Noto Sans SC","Noto Sans Devanagari",sans-serif}
@@ -172,3 +172,13 @@ html[dir=rtl] .sup-arrow { transform: scaleX(-1); }
 .cmp-emblem.is-big.is-contain img { object-fit: contain; object-position: center; padding: 6px; box-sizing: border-box; }
 .cmp-side:has(.is-big) { padding: 8px; }
 @media (min-width: 768px) { .cmp-emblem.is-big { height: 200px; } }
+
+/* share button + total votes */
+.share-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:6px 0 0;padding:12px 14px;border:1.5px solid var(--ds-ink);border-radius:10px;background:var(--ds-raised);color:var(--ds-ink);font-weight:600;font-size:15px;line-height:1.45;text-align:center;cursor:pointer}
+.share-btn svg{flex:0 0 auto}
+.share-btn:active{opacity:.75}
+.total-votes{margin:0 0 14px;font-size:14.5px;font-weight:600;color:var(--ds-ink-2)}
+.share-block{margin-top:18px}
+.share-fb{text-align:center}
+.share-fb-link{margin:0!important;padding:10px;border:1px solid var(--ds-hairline);border-radius:8px;background:var(--ds-page);color:var(--ds-ink-2)!important;font-size:13px;white-space:pre-wrap;word-break:break-word;text-align:start!important}
+.share-wa{justify-self:center;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 18px}
