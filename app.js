@@ -387,6 +387,18 @@ function render() {
   else if (r.name === 'faq') { body = faqPage(); nav = 'support'; }
   else { body = homePage(); nav = 'home'; }
   root.innerHTML = body + botbar(nav) + (r.name === 'credits' ? '' : welcomeBox()) + shareFallbackBox();
+  if (CMP_PATH) {
+    const f = findCmp(CMP_PATH);
+    const intro = document.getElementById('cmp-intro');
+    if (f && intro) intro.textContent = t('cmpIntro', { sec: secLabel(f.sec), a: nm(f.c.a), b: nm(f.c.b) });
+    const rt = document.getElementById('rel-t'); if (rt) rt.textContent = t('relTitle');
+    const rm = document.getElementById('rel-more'); if (rm) rm.textContent = t('relMore');
+    document.querySelectorAll('[data-cid]').forEach(el => {
+      const x = findCmp(el.getAttribute('data-cid'));
+      if (x) el.textContent = `${nm(x.c.a)} × ${nm(x.c.b)}`;
+    });
+    document.querySelectorAll('.rel-n[data-n]').forEach(el => { el.textContent = t('votesN', { n: el.getAttribute('data-n') }); });
+  }
   if (active) { const el = root.querySelector(`[name="${active}"]`); if (el) el.focus(); }
   else if (st.welcome) { const wb = root.querySelector('[data-act="welcome-ok"]'); if (wb) wb.focus(); }
 }
