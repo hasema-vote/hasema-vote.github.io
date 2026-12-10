@@ -120,6 +120,17 @@ const t = (k, v = {}) => fmt(S[k][lang()], v);
 const n = k => NAMES[k][lang()];
 const nm = s => (s.text != null ? s.text : n(s.key));
 const CMP_PATH = (() => { const m = location.pathname.match(/^\/c\/([^/]+)\/?$/); return m ? decodeURIComponent(m[1]) : null; })();
+const ADMIN_UID = '9e813017-1513-4210-b1a1-53351df1c02c';
+const VID = (() => { try { return crypto.randomUUID(); } catch (e) { return 'v' + Math.random().toString(36).slice(2) + Date.now().toString(36); } })();
+let lastView = '';
+function logView(vp) {
+  try {
+    if (st.session && st.session.user && st.session.user.id === ADMIN_UID) return;
+    let ref = '';
+    try { if (document.referrer && document.referrer.indexOf(location.origin) !== 0) ref = new URL(document.referrer).hostname.slice(0, 120); } catch (e) {}
+    sb.rpc('track_view', { p_path: vp.slice(0, 200), p_ref: ref, p_vid: VID }).catch(() => {});
+  } catch (e) {}
+}
 const route = () => { const h = location.hash.replace(/^#/, '') || '/'; return tabs.find(x => x.to === h) || tabs[0] || { to: '/', key: 'football' }; };
 function parseRoute() {
   if (CMP_PATH) return { name: 'cmp', id: CMP_PATH };
@@ -387,6 +398,8 @@ function render() {
   else if (r.name === 'faq') { body = faqPage(); nav = 'support'; }
   else { body = homePage(); nav = 'home'; }
   root.innerHTML = body + botbar(nav) + (r.name === 'credits' ? '' : welcomeBox()) + shareFallbackBox();
+  const vp = location.pathname + (location.hash || '');
+  if (vp !== lastView) { lastView = vp; logView(vp); }
   if (active) { const el = root.querySelector(`[name="${active}"]`); if (el) el.focus(); }
   else if (st.welcome) { const wb = root.querySelector('[data-act="welcome-ok"]'); if (wb) wb.focus(); }
 }
