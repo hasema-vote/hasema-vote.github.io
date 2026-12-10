@@ -52,9 +52,9 @@ const NEWSECS = {
   { id: 'rap-mahragan', a: { key: 'rap', img: img('rap.jpg'), big: true, fit: 'contain' }, b: { key: 'mahragan', img: img('concert.jpg'), big: true } },
   ],
   school: [
-  { id: 'ilmi-adabi', a: { key: 'ilmi', img: img('flask.svg'), logo: true }, b: { key: 'adabi', img: img('book.svg'), logo: true } },
-  { id: 'amm-bac', a: { key: 'amm', img: img('school.svg'), logo: true }, b: { key: 'bac', img: img('cap.svg'), logo: true } },
-  { id: 'sena-tegari', a: { key: 'sena', img: img('gear.svg'), logo: true }, b: { key: 'tegari', img: img('bag.svg'), logo: true } },
+  { id: 'ilmi-adabi', a: { key: 'ilmi' }, b: { key: 'adabi' } },
+  { id: 'amm-bac', a: { key: 'amm' }, b: { key: 'bac' } },
+  { id: 'sena-tegari', a: { key: 'sena' }, b: { key: 'tegari' } },
   ],
   misc: [
   { id: 'summer-winter', a: { key: 'summer', img: img('summer.jpg'), big: true }, b: { key: 'winter', img: img('winter.jpg'), big: true } },
