@@ -18,7 +18,7 @@ try { Promise.resolve(sb.rpc('track_visit', { p_device: did })).catch(() => {});
 const root = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const img = f => `img/${f}`;
+const img = f => `/img/${f}`;
 const football = [
   { id: 'messi-ronaldo', a: { key: 'messi', img: img('messi.jpg'), sub: 'argentina' }, b: { key: 'ronaldo', img: img('ronaldo2.jpg'), sub: 'portugal' } },
   { id: 'real-barca', a: { key: 'real', img: img('real.png'), logo: true, sub: 'spain' }, b: { key: 'barca', img: img('barca.png'), logo: true, sub: 'spain' } },
