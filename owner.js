@@ -13,7 +13,7 @@ async function loadExtra() {
   const [u, d, v, fbr, pv] = await Promise.all([sb.rpc('admin_users'), sb.rpc('admin_daily'), sb.rpc('admin_visits'), sb.rpc('admin_feedback'), sb.from('page_views').select('path,ref_host,visit_id,created_at').gte('created_at', since).order('created_at', { ascending: false }).limit(5000)]);
   st.fb = (fbr && fbr.data) || []; st.users = (u.data || []).slice().reverse(); st.daily = d.data || []; st.visits = v.data || []; st.views = (pv && pv.data) || [];
 }
-const srcOf = h => { if (!h) return 'مباشر'; const x = String(h).toLowerCase(); if (/google|bing|duckduckgo|yahoo|ecosia|yandex/.test(x)) return 'بحث جوجل'; if (/wa\.me|whatsapp|t\.me|telegram|facebook|instagram|t\.co|twitter|x\.com/.test(x)) return 'اقتراح'; return 'لينك'; };
+const srcOf = h => { if (!h) return 'مباشر أو مصدر غير معروف'; const x = String(h).toLowerCase(); if (/google|bing|duckduckgo|yahoo|ecosia|yandex/.test(x)) return 'بحث جوجل'; if (/wa\.me|whatsapp|t\.me|telegram|facebook|instagram|t\.co|twitter|x\.com/.test(x)) return 'سوشيال (واتساب/تليجرام/إكس)'; return 'لينك من موقع تاني'; };
 const pageLabel = p => p === '/' ? 'الرئيسية' : (p.indexOf('/#/sections') === 0 ? 'الأقسام' : (p.indexOf('/c/') === 0 ? 'صفحة مقارنة' : p));
 async function loadSections() { const { data } = await sb.from('sections').select('*').order('pos'); st.secs = data || []; }
 async function load(msg) {
@@ -152,7 +152,7 @@ function render() {
   <table><thead><tr><th>اليوم</th><th>الزيارات</th><th>أجهزة مختلفة</th></tr></thead><tbody>${st.visits.map(v => `<tr><td>${esc(v.day)}</td><td>${v.visits}</td><td>${v.devices}</td></tr>`).join('') || '<tr><td colspan="3">لسه مفيش</td></tr>'}</tbody></table>
 
   <h2>الزيارات بالتفصيل</h2>
-  <p class="note">كل فتح صفحة من ١٠ ديسمبر: الصفحة اللي اتفتحت، ومصدر الزيارة. مفيش IP ولا كوكيز ولا بيانات شخصية.</p>
+  <p class="note">كل فتح صفحة من ١٠ ديسمبر: أول صفحة اتفتحت، ومصدر الزيارة. الأرقام بعدّادات مش أشخاص، والتنقل جوه الموقع مش بيتسجل. مفيش IP ولا كوكيز ولا بيانات شخصية.</p>
   ${(() => {
     const now = new Date(); const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
     const today = st.views.filter(v => v.created_at >= dayStart);
@@ -160,11 +160,11 @@ function render() {
     const pages = {}; st.views.forEach(v => { const k = pageLabel(v.path); pages[k] = (pages[k] || 0) + 1; });
     const srcs = {}; st.views.forEach(v => { const k = srcOf(v.ref_host); srcs[k] = (srcs[k] || 0) + 1; });
     const top = Object.entries(pages).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    const order = ['بحث جوجل', 'اقتراح', 'لينك', 'مباشر'];
-    const srcList = order.map(k => [k, srcs[k] || 0]).filter(x => x[1] || x[0] === 'مباشر');
-    return `<div class="stats"><div class="stat"><span>زيارات النهاردة</span><b>${today.length}</b></div><div class="stat"><span>زوار النهاردة</span><b>${uniqToday}</b></div><div class="stat"><span>آخر ٧ أيام</span><b>${st.views.length}</b></div></div>
-    <table><thead><tr><th>الصفحة (٧ أيام)</th><th>زيارات</th></tr></thead><tbody>${top.map(([k, n]) => `<tr><td>${esc(k)}</td><td>${n}</td></tr>`).join('') || '<tr><td colspan="2">لسه مفيش</td></tr>'}</tbody></table>
-    <table><thead><tr><th>المصدر (٧ أيام)</th><th>زيارات</th></tr></thead><tbody>${srcList.map(([k, n]) => `<tr><td>${esc(k)}</td><td>${n}</td></tr>`).join('')}</tbody></table>`;
+    const order = ['بحث جوجل', 'سوشيال (واتساب/تليجرام/إكس)', 'لينك من موقع تاني', 'مباشر أو مصدر غير معروف'];
+    const srcList = order.map(k => [k, srcs[k] || 0]).filter(x => x[1] || x[0] === 'مباشر أو مصدر غير معروف');
+    return `<div class="stats"><div class="stat"><span>زيارات النهاردة</span><b>${today.length}</b></div><div class="stat"><span>متصفحات النهاردة</span><b>${uniqToday}</b></div><div class="stat"><span>آخر ٧ أيام</span><b>${st.views.length}</b></div></div>
+    <table><thead><tr><th>أكتر صفحات بيدخلوا منها (٧ أيام)</th><th>زيارات</th></tr></thead><tbody>${top.map(([k, n]) => `<tr><td>${esc(k)}</td><td>${n}</td></tr>`).join('') || '<tr><td colspan="2">لسه مفيش</td></tr>'}</tbody></table>
+    <table><thead><tr><th>مصدر الزيارة (٧ أيام)</th><th>زيارات</th></tr></thead><tbody>${srcList.map(([k, n]) => `<tr><td>${esc(k)}</td><td>${n}</td></tr>`).join('')}</tbody></table>`;
   })()}
 
   <h2>رسائل الدعم (${st.fb.length})</h2>
