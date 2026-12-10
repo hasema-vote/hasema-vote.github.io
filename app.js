@@ -18,7 +18,7 @@ try { Promise.resolve(sb.rpc('track_visit', { p_device: did })).catch(() => {});
 const root = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const img = f => `img/${f}`;
+const img = f => `/img/${f}`;
 const football = [
   { id: 'messi-ronaldo', a: { key: 'messi', img: img('messi.jpg'), sub: 'argentina' }, b: { key: 'ronaldo', img: img('ronaldo2.jpg'), sub: 'portugal' } },
   { id: 'real-barca', a: { key: 'real', img: img('real.png'), logo: true, sub: 'spain' }, b: { key: 'barca', img: img('barca.png'), logo: true, sub: 'spain' } },
@@ -119,8 +119,10 @@ const lang = () => (st.pref !== 'auto' && LANGS.includes(st.pref)) ? st.pref : d
 const t = (k, v = {}) => fmt(S[k][lang()], v);
 const n = k => NAMES[k][lang()];
 const nm = s => (s.text != null ? s.text : n(s.key));
+const CMP_PATH = (() => { const m = location.pathname.match(/^\/c\/([^/]+)\/?$/); return m ? decodeURIComponent(m[1]) : null; })();
 const route = () => { const h = location.hash.replace(/^#/, '') || '/'; return tabs.find(x => x.to === h) || tabs[0] || { to: '/', key: 'football' }; };
 function parseRoute() {
+  if (CMP_PATH) return { name: 'cmp', id: CMP_PATH };
   const h = location.hash.replace(/^#/, '') || '/';
   if (h === '/credits') return { name: 'credits' };
   if (h === '/sections') return { name: 'sections' };
@@ -307,8 +309,9 @@ function sectionPage(id) {
   const list = sections[id] || [];
   return `<p class="backlink"><a href="#/sections">&larr; ${esc(t('navSections'))}</a></p><div class="sec-banner">${art(id)}</div><h1>${esc(secLabel(id))}</h1>${list.length ? `<ul class="cmp-rows">${list.map(c => `<li><a href="#/c/${encodeURIComponent(c.id)}"><span class="row-t"><b>${esc(cmpTitle(c))}</b><span>${esc(cntLine(c))}</span></span>${st.mine[c.id] ? `<span class="row-badge">${esc(t('votedBadge'))}</span>` : `<span class="row-go">${esc(t('openVote'))}</span>`}</a></li>`).join('')}</ul>` : `<p class="intro">${esc(t('noneInSection'))}</p>`}`;
 }
+let cmpDataReady = false;
 function cmpPage(id) {
-  const f = findCmp(id); if (!f) return sectionsPage();
+  const f = findCmp(id); if (!f) return cmpDataReady ? sectionsPage() : `<p class="intro" aria-busy="true">…</p>`;
   return `<p class="backlink"><a href="#/s/${encodeURIComponent(f.sec)}">&larr; ${esc(secLabel(f.sec))}</a></p><div class="cmp-list">${compare(f.c)}</div>`;
 }
 function mePage() {
@@ -439,12 +442,18 @@ root.addEventListener('click', async e => {
 });
 root.addEventListener('keydown', e => { if (e.key === 'Escape' && st.welcome) { e.preventDefault(); return closeWelcome(); } if (e.key === 'Enter' && e.target.closest('.auth-form')) { e.preventDefault(); doAuth('login'); } });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => st.theme === 'system' && render());
-window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#/support/')) { ['idea', 'problem'].forEach(k => { st.sup[k].ok = false; }); } render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => {
+  if (CMP_PATH) { const h = location.hash.replace(/^#/, ''); location.replace('/#' + (h || '/')); return; }
+  if (!location.hash.startsWith('#/support/')) { ['idea', 'problem'].forEach(k => { st.sup[k].ok = false; }); } render(); window.scrollTo(0, 0); });
 sb.auth.onAuthStateChange((ev, session) => {
   const was = st.session && st.session.user.id; st.session = session;
   if (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(async () => { if ((session && session.user.id) !== was || ev === 'INITIAL_SESSION') { st.pending = {}; st.authMsg = ''; await loadMine(); } render(); }, 0);
 });
-loadSections().then(loadComparisons).then(loadImageCredits).then(loadTotals).then(render).catch(() => render());
+if (!CMP_PATH && location.hash.indexOf('#/c/') === 0) {
+  const legacyId = decodeURIComponent(location.hash.slice(4).split('?')[0].split('/')[0]);
+  if (legacyId) location.replace('/c/' + encodeURIComponent(legacyId) + '/');
+}
+loadSections().then(loadComparisons).then(() => { cmpDataReady = true; return loadImageCredits(); }).then(loadTotals).then(render).catch(() => render());
 render();
 
 // live results: poll counts only (no personal data) while the tab is visible
