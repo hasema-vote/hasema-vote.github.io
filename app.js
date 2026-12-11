@@ -177,15 +177,31 @@ async function loadResult(cid) {
   if (!error && data) { const o = { a: 0, b: 0, both: 0, none: 0 }; data.forEach(r => { o[r.choice] = Number(r.n); }); st.results[cid] = o; }
 }
 
-function side(s, tone, on) {
-  const emblem = s.img ? `<span class="cmp-emblem${s.logo ? ' is-logo' : ''}${s.wide ? ' is-wide' : ''}${s.big ? ' is-big' : ''}${s.fit === 'contain' ? ' is-contain' : ''}"><img src="${s.img}" alt="${esc(nm(s))}"${s.pos ? ` style="object-position:${s.pos}"` : ''}></span>` : '';
-  return `<div class="cmp-side cmp-${tone}${on ? ' is-on' : ''}">${emblem}<span class="cmp-name">${esc(nm(s))}</span>${s.sub ? `<span class="cmp-sub">${esc(n(s.sub))}</span>` : ''}${on ? `<span class="cmp-tick">${t('tick')}</span>` : ''}</div>`;
+const emblem = s => `<span class="cmp-emblem${s.logo ? ' is-logo' : ''}${s.wide ? ' is-wide' : ''}${s.big ? ' is-big' : ''}${s.fit === 'contain' ? ' is-contain' : ''}">${s.img ? `<img src="${s.img}" alt="${esc(nm(s))}"${s.pos ? ` style="object-position:${s.pos}"` : ''}>` : ''}</span>`;
+const sideOf = (c, s, tone, on) => `<a class="cmp-side cmp-${tone}${on ? ' is-on' : ''}" href="#/c/${encodeURIComponent(c.id)}"><span class="cmp-emblem-wrap">${emblem(s)}${on ? `<span class="cmp-tick" aria-hidden="true">✓</span>` : ''}</span><span class="cmp-name">${esc(nm(s))}</span>${s.sub ? `<span class="cmp-sub">${esc(n(s.sub))}</span>` : ''}</a>`;
+function splitBar(r) {
+  const ab = r.a + r.b;
+  const pa = ab ? Math.round(r.a * 100 / ab) : 0, pb = ab ? 100 - pa : 0;
+  return `<div class="cmp-split"><b>${pa}%</b><span class="cmp-split-bar" aria-hidden="true"><i class="cmp-fill-a" style="width:${pa}%"></i><i class="cmp-fill-b" style="width:${pb}%"></i></span><b>${pb}%</b></div>`;
 }
 function resultsBlock(c) {
   const r = st.results[c.id] || { a: 0, b: 0, both: 0, none: 0 };
   const tot = r.a + r.b + r.both + r.none || 1;
-  const rows = [['a', nm(c.a)], ['b', nm(c.b)], ['both', t('both')], ['none', t('neither')]];
-  return `<div class="cmp-res">${rows.map(([k, name]) => { const p = Math.round(r[k] * 100 / tot); return `<div class="cmp-bar"><span>${esc(name)}</span><span class="cmp-track"><span class="cmp-fill cmp-fill-${k}" style="width:${p}%"></span></span><b dir="ltr">${r[k]} · ${p}%</b></div>`; }).join('')}<p class="cmp-note">${esc(t('votesTotal', { n: r.a + r.b + r.both + r.none }))}</p></div>`;
+  const pbo = Math.round(r.both * 100 / tot), pno = Math.round(r.none * 100 / tot);
+  return `<div class="cmp-res">${splitBar(r)}<p class="cmp-note">${esc(t('both'))} ${pbo}% · ${esc(t('neither'))} ${pno}%</p><p class="cmp-note">${esc(t('votesTotal', { n: r.a + r.b + r.both + r.none }))}</p></div>`;
+}
+function card(c, sec) {
+  const locked = st.mine[c.id];
+  const cur = locked || st.pending[c.id];
+  const dis = k => (locked && locked !== k) ? ' disabled' : '';
+  const pick = (k, tone, s) => `<button type="button" class="cmp-pick cmp-${tone}${cur === k ? ' is-on' : ''}" data-pick="${c.id}|${k}" aria-pressed="${cur === k}"${dis(k)}>${esc(t('pick', { name: nm(s) }))}</button>`;
+  return `<section class="cmp${locked ? ' is-voted' : ''}" data-sec="${esc(sec)}" aria-label="${esc(nm(c.a))} / ${esc(nm(c.b))}">
+    <div class="cmp-row">${sideOf(c, c.a, 'red', cur === 'a')}<span class="cmp-vs">VS</span>${sideOf(c, c.b, 'blue', cur === 'b')}</div>
+    <div class="cmp-row cmp-btns">${pick('a', 'red', c.a)}<span></span>${pick('b', 'blue', c.b)}</div>
+    ${(!locked && st.pending[c.id]) ? `<div class="cmp-confirm"><button type="button" class="btn" data-confirm="${c.id}"${st.busy ? ' disabled' : ''}>${t('confirm')}</button></div>` : ''}
+    ${st.saveMsg[c.id] ? `<p class="msg" role="alert">${esc(st.saveMsg[c.id])}</p>` : ''}
+    ${locked ? `<div class="cmp-res">${splitBar(st.results[c.id] || { a: 0, b: 0, both: 0, none: 0 })}</div>` : ''}
+  </section>`;
 }
 function numbersCard(c) {
   const rows = NUMS[c.id]; if (!rows) return '';
@@ -227,20 +243,23 @@ function shareFallbackBox() {
   const wa = 'https://wa.me/?text=' + encodeURIComponent(st.share.msg);
   return `<div class="welcome-wrap share-wrap" id="sharefb" role="dialog" aria-modal="true" aria-labelledby="sharefb-t"><div class="welcome share-fb"><h2 id="sharefb-t">${esc(t('shareTitle'))}</h2><p class="share-fb-link" dir="auto">${esc(st.share.msg)}</p><a class="btn share-wa" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('shareWhatsApp'))}</a><button type="button" class="btn ghost" data-act="share-close">${esc(t('shareClose'))}</button></div></div>`;
 }
-function compare(c) {
+function compare(c, sec) {
   const locked = st.mine[c.id];
   const cur = locked || st.pending[c.id];
   const dis = k => (locked && locked !== k) ? ' disabled' : '';
   const label = cur ? { a: nm(c.a), b: nm(c.b), both: t('both'), none: t('neither') }[cur] : '';
   const btn = (k, cls, txt) => `<button type="button" class="${cls}${cur === k ? ' is-on' : ''}" data-pick="${c.id}|${k}" aria-pressed="${cur === k}"${dis(k)}>${esc(txt)}</button>`;
-  const res = locked ? resultsBlock(c) : '';
-  return `<section class="cmp" aria-label="${esc(nm(c.a))} / ${esc(nm(c.b))}">
-    <div class="cmp-row">${side(c.a, 'red', cur === 'a')}<span class="cmp-vs" dir="ltr">VS</span>${side(c.b, 'blue', cur === 'b')}</div>
-    <div class="cmp-row cmp-btns">${btn('a', 'cmp-pick cmp-red', t('pick', { name: nm(c.a) }))}<span aria-hidden="true"></span>${btn('b', 'cmp-pick cmp-blue', t('pick', { name: nm(c.b) }))}</div>
+  const side = (s, tone, on) => `<div class="cmp-side cmp-${tone}${on ? ' is-on' : ''}"><span class="cmp-emblem-wrap">${emblem(s)}${on ? `<span class="cmp-tick" aria-hidden="true">✓</span>` : ''}</span><span class="cmp-name">${esc(nm(s))}</span>${s.sub ? `<span class="cmp-sub">${esc(n(s.sub))}</span>` : ''}</div>`;
+  return `<section class="cmp${locked ? ' is-voted' : ''}" data-sec="${esc(sec)}" aria-label="${esc(nm(c.a))} / ${esc(nm(c.b))}">
+    <div class="cmp-row">${side(c.a, 'red', cur === 'a')}<span class="cmp-vs big">VS</span>${side(c.b, 'blue', cur === 'b')}</div>
+    <div class="cmp-row cmp-btns">${btn('a', 'cmp-pick cmp-red', t('pick', { name: nm(c.a) }))}<span></span>${btn('b', 'cmp-pick cmp-blue', t('pick', { name: nm(c.b) }))}</div>
     <div class="cmp-extra">${btn('both', 'cmp-pill', t('both'))}${btn('none', 'cmp-pill', t('neither'))}</div>
     ${(!locked && st.pending[c.id]) ? `<div class="cmp-confirm"><button type="button" class="btn" data-confirm="${c.id}"${st.busy ? ' disabled' : ''}>${t('confirm')}</button></div>` : ''}
     ${st.saveMsg[c.id] ? `<p class="msg" role="alert">${esc(st.saveMsg[c.id])}</p>` : ''}
-    ${locked ? `<p class="cmp-done" role="status">${esc(st.session ? t('locked', { label }) : t('lockedDevice', { label }))}</p>${res}${numbersCard(c)}${shareBtn('cmp', c.id)}` : ''}
+    ${locked ? `<p class="cmp-done" role="status">${esc(st.session ? t('locked', { label }) : t('lockedDevice', { label }))}</p>` : ''}
+    ${locked ? resultsBlock(c) : ''}
+    ${locked ? numbersCard(c) : ''}
+    ${locked ? shareBtn('cmp', c.id) : ''}
   </section>`;
 }
 function credits() {
@@ -312,8 +331,12 @@ function toolsBar() {
 }
 const cntLine = c => (totals[c.id] != null ? t('votesN', { n: totals[c.id] }) : '');
 function homePage() {
-  const blocks = secs.map(s => { const list = byVotes(sections[s.id] || []); return list.length ? `<h2>${esc(secLabel(s.id))}</h2><div class="cmp-list">${list.map(compare).join('')}</div>` : ''; }).join('');
-  return `<h1>${t('title')}</h1><p class="idea-box">${esc(t('homeIdea'))}</p>${totalVotes() ? `<p class="total-votes">${esc(t('totalVotes', { n: totalVotes() }))}</p>` : ''}<p class="intro">${t('intro')}</p>${toolsBar()}${st.session ? '' : `<p class="note guest-hint">${esc(t('guestHint'))} <a href="#/account">${esc(t('navAccount'))}</a></p>`}${blocks}`;
+  const blocks = secs.map(s => {
+    const list = byVotes(sections[s.id] || []);
+    if (!list.length) return '';
+    return `<section class="sec" data-sec="${esc(s.id)}"><div class="sec-h"><h2>${esc(secLabel(s.id))}<span class="cnt">${esc(t('cmpsN', { n: list.length }))}</span></h2></div><div class="cmp-list">${list.map(c => card(c, s.id)).join('')}</div></section>`;
+  }).join('');
+  return `<div class="hd-row"><h1>${t('title')}</h1>${toolsBar()}</div>${totalVotes() ? `<p class="total-votes">${esc(t('totalVotes', { n: totalVotes() }))}</p>` : ''}<p class="idea-box">${esc(t('homeIdea'))}</p>${st.session ? '' : `<p class="guest-hint">${esc(t('guestHint'))} <a href="#/account">${esc(t('navAccount'))}</a></p>`}${blocks}`;
 }
 function sectionsPage() {
   return `<h1>${esc(t('sectionsTitle'))}</h1><p class="intro">${esc(t('sectionsIntro'))}</p><div class="sec-grid">${secs.map(s => `<a class="sec-card" href="#/s/${encodeURIComponent(s.id)}">${art(s.id)}<span class="sec-meta"><b>${esc(secLabel(s.id))}</b><span>${esc(t('cmpsN', { n: (sections[s.id] || []).length }))}</span></span></a>`).join('')}</div>`;
@@ -326,12 +349,12 @@ function sectionPage(id) {
 let cmpDataReady = false;
 function cmpPage(id) {
   const f = findCmp(id); if (!f) return cmpDataReady ? sectionsPage() : `<p class="intro" aria-busy="true">…</p>`;
-  return `<h1>${t('title')}</h1>${toolsBar()}<p class="backlink"><a href="#/s/${encodeURIComponent(f.sec)}">&larr; ${esc(secLabel(f.sec))}</a></p><div class="cmp-list">${compare(f.c)}</div>`;
+  return `<div class="hd-row"><h1>${t('title')}</h1>${toolsBar()}</div><p class="backlink"><a href="#/s/${encodeURIComponent(f.sec)}">&larr; ${esc(secLabel(f.sec))}</a></p><div class="cmp-list">${compare(f.c, f.sec)}</div>`;
 }
 function mePage() {
   const done = allCmps().filter(x => st.mine[x.c.id]);
   const labelOf = (c, k) => ({ a: nm(c.a), b: nm(c.b), both: t('both'), none: t('neither') }[k]);
-  const body = done.length ? `<div class="cmp-list">${done.map(({ c }) => `<section class="cmp my-card"><h2>${esc(cmpTitle(c))}</h2><p class="cmp-done">${esc(t('yourChoice', { label: labelOf(c, st.mine[c.id]) }))}</p>${resultsBlock(c)}</section>`).join('')}</div>` : `<p class="intro">${esc(t('myEmpty'))}</p><p><a class="btn linkbtn" href="#/sections">${esc(t('myGoto'))}</a></p>`;
+  const body = done.length ? `<div class="cmp-list">${done.map(({ c, sec }) => `<section class="cmp my-card" data-sec="${sec}"><h2>${esc(cmpTitle(c))}</h2><p class="cmp-done">${esc(t('yourChoice', { label: labelOf(c, st.mine[c.id]) }))}</p>${resultsBlock(c)}</section>`).join('')}</div>` : `<p class="intro">${esc(t('myEmpty'))}</p><p><a class="btn linkbtn" href="#/sections">${esc(t('myGoto'))}</a></p>`;
   return `<h1>${esc(t('myTitle'))}</h1>${body}`;
 }
 function accountPage() {
