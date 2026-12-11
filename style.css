@@ -182,3 +182,206 @@ html[dir=rtl] .sup-arrow { transform: scaleX(-1); }
 .share-fb-link{margin:0!important;padding:10px;border:1px solid var(--ds-hairline);border-radius:8px;background:var(--ds-page);color:var(--ds-ink-2)!important;font-size:13px;white-space:pre-wrap;word-break:break-word;text-align:start!important}
 .share-wa{justify-self:center;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 18px}
 .total-votes{margin:0 0 14px;font-size:14.5px;font-weight:600;color:var(--ds-ink-2)}
+/* =====================================================================
+   «ج» — الشكل المعتمد. القيم من ملف الموكاب المعتمد (390px، 2x).
+   الألوان كلها متغيّرات في مكان واحد، وعليها نسخة فاتحة مطابقة.
+   ===================================================================== */
+
+:root, html[data-cmp-theme="dark"]{
+  --j-bg:#0d0f14; --j-card:#141822; --j-chip:#1c2331;
+  --j-ink:#eef1f6; --j-ink-2:#a9b2c2; --j-ink-3:#79839a;
+  --j-line:rgba(255,255,255,.10); --j-line-2:rgba(255,255,255,.16); --j-line-soft:rgba(255,255,255,.07);
+  --j-red:#ff5068; --j-blue:#5f8dff; --j-both:#5b6579;
+  --j-red-bg:rgba(255,80,104,.14); --j-red-ink:#ffd9de;
+  --j-blue-bg:rgba(95,141,255,.14); --j-blue-ink:#d6e2ff;
+  --j-tick:#05070b; --j-on-bg:rgba(255,255,255,.06); --j-vs-edge:#05070b;
+}
+html[data-cmp-theme="light"]{
+  --j-bg:#f6f3ec; --j-card:#ffffff; --j-chip:#ece9e0;
+  --j-ink:#14171d; --j-ink-2:#4d5563; --j-ink-3:#6d7482;
+  --j-line:rgba(16,19,24,.12); --j-line-2:rgba(16,19,24,.22); --j-line-soft:rgba(16,19,24,.08);
+  --j-red:#e0354d; --j-blue:#3f63e0; --j-both:#9aa3b2;
+  --j-red-bg:rgba(224,53,77,.10); --j-red-ink:#a3233a;
+  --j-blue-bg:rgba(63,99,224,.10); --j-blue-ink:#2b3f96;
+  --j-tick:#ffffff; --j-on-bg:rgba(16,19,24,.05); --j-vs-edge:#f6f3ec;
+}
+/* ألوان الأقسام — مكان واحد */
+[data-sec]{--sc:#5f8dff}
+[data-sec="football"]{--sc:#1eae63}
+[data-sec="games"]{--sc:#7c5cff}
+[data-sec="food"]{--sc:#f2762e}
+[data-sec="school"]{--sc:#0e9aa7}
+[data-sec="devices"]{--sc:#3d7dd8}
+[data-sec="anime"]{--sc:#e0568a}
+[data-sec="music"]{--sc:#d99a2b}
+[data-sec="misc"]{--sc:#6b7280}
+
+/* --- الأساس --- */
+body{background:var(--j-bg);color:var(--j-ink);font-family:-apple-system,BlinkMacSystemFont,"Cairo","Segoe UI",Roboto,"Noto Sans","Noto Sans Arabic","Noto Sans JP","Noto Sans KR","Noto Sans SC","Noto Sans Devanagari",sans-serif}
+.page{max-width:760px;margin:0 auto;padding:26px 16px 104px}
+h1{font:900 19px/1.3 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink);margin:0 0 16px;text-align:center}
+
+/* --- الهيدر --- */
+.hd-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hd-row h1{font:900 15px/1.2 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink);letter-spacing:-.2px;margin:0;text-align:start}
+.cmp-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0;flex-wrap:nowrap}
+.cmp-lang-btn{display:inline-flex;align-items:center;gap:4px;min-height:0;padding:2px 0;border:0;border-radius:999px;background:transparent;color:var(--j-ink-3);font:600 8.5px/1.6 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif}
+.cmp-lang-btn[aria-expanded="true"]{color:var(--j-ink)}
+.cmp-flag{font-size:10px}
+.cmp-theme{display:flex;gap:9px}
+.cmp-theme button{min-height:0;padding:2px 0;border:0;border-bottom:1.5px solid transparent;border-radius:0;background:transparent;color:var(--j-ink-3);font:600 8.5px/1.6 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif}
+.cmp-theme button.is-on{color:var(--j-ink);border-bottom-color:var(--j-ink);font-weight:800}
+.cmp-langs{position:absolute;top:100%;inset-inline-end:0;z-index:30;width:100%;margin-top:6px;padding:12px;border:1px solid var(--j-line);border-bottom:1px solid var(--j-line);border-radius:14px;background:var(--j-card);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.hd-row{position:relative}
+.cmp-langs button{border:1px solid var(--j-line-2);background:var(--j-chip);color:var(--j-ink);border-radius:10px;font-size:11px}
+.cmp-langs button.is-on{border-color:var(--sc,#5f8dff);box-shadow:none;font-weight:600;color:var(--j-ink)}
+
+/* --- العدّاد والفكرة --- */
+.total-votes{margin:22px 0 0;font:600 10px/1.7 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink-3)}
+.idea-box{margin:10px 0 0;padding:0;border:0;border-radius:0;background:transparent;color:var(--j-ink-2);font:400 12.5px/1.9 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif}
+.intro{margin:0;color:var(--j-ink-3);font:400 11.5px/1.9 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif}
+.guest-hint{margin:16px 0 0;color:var(--j-ink-3);font:400 9.5px/1.8 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;text-align:center}
+.guest-hint a{color:var(--j-ink-2)}
+
+/* --- الأقسام --- */
+.sec{margin-top:30px}
+.sec-h{margin-bottom:14px;padding-bottom:9px;border-bottom:1px solid var(--j-line)}
+.sec-h h2{display:inline-flex;align-items:center;gap:9px;margin:0;font:800 13px/1 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink)}
+.sec-h h2::before{content:'';width:9px;height:9px;border-radius:3px;background:var(--sc);flex:none}
+.cnt{font:600 9px/1.6 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink-3);margin-inline-start:2px}
+.cmp-list{display:flex;flex-direction:column;gap:18px}
+
+/* --- الكارت --- */
+.cmp{display:grid;gap:0;background:var(--j-card);border:2.5px solid transparent;border-radius:14px;padding:12px}
+.cmp.is-voted{border-color:var(--sc)}
+.my-card{background:var(--j-card);border:2.5px solid transparent;border-radius:14px;padding:12px}
+.my-card h2{font:800 12px/1.4 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink);margin:0 0 2px}
+.cmp-side{flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;min-height:0;padding:4px 2px 0;border:0;border-radius:0;background:transparent;color:inherit;text-align:center;text-decoration:none}
+.cmp-red,.cmp-blue{background:transparent}
+.cmp-side.is-on{border-color:transparent;box-shadow:none}
+.cmp-side.is-on .cmp-emblem{box-shadow:0 0 0 3px var(--sc)}
+.cmp-emblem-wrap{position:relative;display:grid;place-items:center;flex:none}
+.cmp-emblem-wrap:has(.is-big){width:100%}
+.cmp-tick{position:absolute;inset-inline-end:-2px;top:-2px;width:13px;height:13px;padding:0;border-radius:50%;background:var(--sc);color:var(--j-tick);font:900 8px/13px -apple-system,BlinkMacSystemFont,"Cairo",sans-serif;text-align:center}
+.cmp-name{font:700 12px/1.3 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink);text-align:center}
+.cmp-sub{font:600 9px/1.3 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink-3);opacity:1}
+
+/* --- الشعارات: نفس مقاسات الموقع الحالي --- */
+.cmp-emblem{position:relative;display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.95);overflow:hidden}
+.cmp-emblem img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.cmp-emblem.is-logo{background:#fff}
+.cmp-emblem.is-logo img{inset:9px;width:calc(100% - 18px);height:calc(100% - 18px);object-fit:contain;object-position:center}
+.cmp-emblem.is-wide{width:100px;border-radius:20px}
+.cmp-emblem.is-wide img{inset:12px 8px;width:calc(100% - 16px);height:calc(100% - 24px)}
+.cmp-emblem.is-big{width:100%;height:150px;border-radius:12px;background:#fff}
+.cmp-emblem.is-big img{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.cmp-emblem.is-big.is-contain img{object-fit:contain;object-position:center}
+.cmp-side:has(.is-big){padding:8px}
+@media (min-width:768px){
+  .cmp-emblem{width:120px;height:120px}
+  .cmp-emblem.is-logo img{inset:14px;width:calc(100% - 28px);height:calc(100% - 28px)}
+  .cmp-emblem.is-wide{width:170px;height:120px}
+  .cmp-emblem.is-big{height:200px}
+}
+
+/* --- VS --- */
+.cmp-vs{display:grid;place-items:center;align-self:center;width:32px;height:32px;flex:none;border:3px solid var(--j-vs-edge);border-radius:50%;background:var(--sc);color:#080a0f;font:900 8.5px/1 -apple-system,BlinkMacSystemFont,"Cairo",sans-serif;letter-spacing:0;transform:rotate(-8deg)}
+.cmp-vs.big{width:40px;height:40px;font-size:10px}
+.cmp-btns>span{width:40px}
+
+/* --- أزرار التصويت --- */
+.cmp-btns{grid-template-columns:1fr auto 1fr;gap:8px;margin-top:12px}
+.cmp-pick{min-height:0;padding:9px 6px;border:0;border-radius:10px;font:700 10.5px/1.5 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink-2);background:var(--j-chip);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp-pick.cmp-red{background:var(--j-red-bg);color:var(--j-red-ink)}
+.cmp-pick.cmp-blue{background:var(--j-blue-bg);color:var(--j-blue-ink)}
+.cmp-pick.is-on{background:var(--j-red);color:#fff;border-color:transparent;box-shadow:none}
+.cmp-pick.cmp-blue.is-on{background:var(--j-blue)}
+.cmp-pick:disabled{opacity:.55}
+.cmp-extra{gap:8px}
+.cmp-pill{min-height:0;padding:8px;border:0;border-radius:10px;background:var(--j-chip);color:var(--j-ink-2);font:700 10.5px/1.5 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif}
+.cmp-pill.is-on{border:0;box-shadow:inset 0 0 0 1.5px var(--sc);font-weight:700;color:var(--j-ink)}
+
+/* --- النتيجة --- */
+.cmp-res{margin-top:11px;padding-top:10px;border-top:1px solid var(--j-line-soft);gap:8px}
+.cmp-split{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}
+.cmp-split b{font:700 10.5px/1 -apple-system,BlinkMacSystemFont,"Cairo",sans-serif;color:var(--j-ink)}
+.cmp-split-bar{display:flex;height:6px;border-radius:99px;overflow:hidden;background:var(--j-line-soft);direction:rtl}
+.cmp-split-bar i{display:block;height:100%}
+.cmp-bar{grid-template-columns:minmax(52px,auto) 1fr auto;gap:8px;font:700 10.5px/1.5 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink)}
+.cmp-track{height:5px;border-radius:99px;background:var(--j-line-soft);border:0}
+.cmp-fill-a{background:var(--j-red)}
+.cmp-fill-b{background:var(--j-blue)}
+.cmp-fill-both,.cmp-fill-none{background:var(--j-both)}
+.cmp-note{font:600 9.5px/1.8 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink-3);margin:0;text-align:end}
+.cmp-done{font:700 11px/1.8 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink);margin:8px 0 0;text-align:center}
+
+/* --- بالأرقام --- */
+.num-card{margin-top:20px;padding:16px 0 0;border:0;border-top:1px solid var(--j-line);border-radius:0;background:transparent}
+.num-head{display:flex;align-items:baseline;gap:7px;margin-bottom:7px}
+.num-badge{display:none}
+.num-head>div{display:flex;align-items:baseline;gap:7px}
+.num-head b{font:800 11.5px/1.5 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink)}
+.num-head span:not(.num-badge){font:600 9px/1.5 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink-3)}
+.num-tbl{width:100%;border-collapse:collapse;font:600 9.5px/1.5 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif}
+.num-tbl th,.num-tbl td{padding:5px 2px;border-top:1px solid var(--j-line-soft);border-bottom:0;text-align:center;color:var(--j-ink-2)}
+.num-tbl thead th{border-top:0;border-bottom:1px solid var(--j-line-2);font-size:9px;color:var(--j-ink-3)}
+.num-tbl tbody th{text-align:start;font-weight:600;color:var(--j-ink-2)}
+.num-red{color:var(--j-red)}
+.num-blue{color:var(--j-blue)}
+.num-win{font-weight:800;font-size:inherit}
+.num-chip{padding:4px 8px;border:1px solid var(--j-line-2);border-radius:999px;background:transparent;color:var(--j-ink-3);font:600 9px/1.6 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif}
+.num-chips{justify-content:flex-end}
+
+/* --- المشاركة --- */
+.share-block{margin-top:32px}
+.share-btn{margin:0;padding:11px;border:1px solid var(--j-line-2);border-radius:12px;background:transparent;color:var(--j-ink-2);font:700 11px/1.5 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif}
+.share-btn svg{width:16px;height:16px}
+.share-fb-link{border:1px solid var(--j-line);background:var(--j-chip);color:var(--j-ink-2)!important;border-radius:10px}
+
+/* --- الحقوق والرجوع والشريط السفلي --- */
+.cred{margin-top:28px;padding-top:10px;border-top:1px solid var(--j-line)}
+.cred-line{color:var(--j-ink-3);font:400 9.5px/1.8 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif}
+.terms-link a{color:var(--j-ink-3)}
+.backlink{margin:18px 0}
+.backlink a{min-height:0;font:600 10.5px/1.6 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink-3)}
+.botbar{background:var(--j-bg);border-top:1px solid var(--j-line);box-shadow:none}
+.botbar a{font:600 9px/1.4 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink-3)}
+.botbar a svg{width:21px;height:21px}
+.botbar a.is-on{color:var(--j-ink);background:var(--j-on-bg)}
+
+/* --- صفحات مش في الموكاب: نفس العائلة اللونية --- */
+.sec-card{background:var(--j-card);border:0;border-radius:14px;overflow:hidden;box-shadow:none}
+.sec-meta{border-top:1px solid var(--j-line);padding:11px 13px}
+.sec-meta b{font-size:12px;color:var(--j-ink)}
+.sec-meta span{color:var(--j-ink-3);font-size:9.5px}
+.sec-banner{border-radius:14px;overflow:hidden}
+.cmp-rows a{background:var(--j-card);border:0;border-radius:14px;box-shadow:none}
+.row-t b{font-size:12px;color:var(--j-ink)}
+.row-t span{color:var(--j-ink-3);font-size:9.5px}
+.row-go{border:1px solid var(--j-line-2);color:var(--j-ink-2);font-size:9.5px}
+.row-badge{border:1px solid var(--j-line);color:var(--j-ink-3);font-size:9.5px}
+.welcome{background:var(--j-card);border:1px solid var(--j-line-2);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.4);color:var(--j-ink)}
+.welcome h2{color:var(--j-ink);font-size:14px}
+.welcome p,.welcome-list{color:var(--j-ink-2);font-size:11.5px}
+.welcome-sign{color:var(--j-ink)!important}
+.auth{background:var(--j-card);border:1px solid var(--j-line);border-radius:14px}
+.auth p,.auth .note{color:var(--j-ink-2);font-size:10.5px}
+.auth .note-rec{color:var(--j-ink);font-size:11px}
+.auth-form input,.sup-ta{background:var(--j-bg);border:1px solid var(--j-line-2);color:var(--j-ink);border-radius:10px}
+.btn{border:0;border-radius:10px;background:var(--sc,#5f8dff);color:#fff;font-size:11.5px;font-weight:800;min-height:40px}
+.btn.ghost{background:var(--j-chip);color:var(--j-ink-2)}
+.msg{color:var(--j-red);font-size:10.5px}
+.sup-card{background:var(--j-card);border:0;border-radius:14px}
+.sup-t b{font-size:12px;color:var(--j-ink)}
+.sup-t span{font-size:9.5px;color:var(--j-ink-3)}
+.sup-lbl{color:var(--j-ink-3);font-size:10.5px}
+.faq-i{background:var(--j-card);border:0;border-radius:14px}
+.faq-i summary{font-size:11.5px;color:var(--j-ink)}
+.faq-i p{color:var(--j-ink-2);font-size:11px}
+.cmp-pill.sup-cats{}
+@media (min-width:768px){
+  .page{padding:26px 20px 110px}
+  .hd-row h1{font-size:16px}
+  .botbar{inset-inline:50% auto;width:520px;transform:translateX(-50%);bottom:12px;border:1px solid var(--j-line);border-radius:18px}
+  html[dir=rtl] .botbar{transform:translateX(50%)}
+}
