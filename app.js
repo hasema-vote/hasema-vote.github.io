@@ -106,6 +106,7 @@ function imageCredits() {
   return `<h2>صور المقارنات / Comparison images</h2>${imgCredits.map(r => [r.a_img ? line('أحمر', r.a_name, r.a_img_src, r.a_img_credit) : '', r.b_img ? line('أزرق', r.b_name, r.b_img_src, r.b_img_credit) : ''].join('')).join('')}`;
 }
 
+document.documentElement.classList.add('app-shell');
 const st = {
   session: null, mine: {}, pending: {}, results: {}, busy: false, authMsg: '', saveMsg: {},
   theme: localStorage.getItem('theme.v1') || 'system',
@@ -195,12 +196,14 @@ function card(c, sec) {
   const cur = locked || st.pending[c.id];
   const dis = k => (locked && locked !== k) ? ' disabled' : '';
   const pick = (k, tone, s) => `<button type="button" class="cmp-pick cmp-${tone}${cur === k ? ' is-on' : ''}" data-pick="${c.id}|${k}" aria-pressed="${cur === k}"${dis(k)}>${esc(t('pick', { name: nm(s) }))}</button>`;
+  const pill = (k, txt) => `<button type="button" class="cmp-pill${cur === k ? ' is-on' : ''}" data-pick="${c.id}|${k}" aria-pressed="${cur === k}"${dis(k)}>${esc(txt)}</button>`;
   return `<section class="cmp${locked ? ' is-voted' : ''}" data-sec="${esc(sec)}" aria-label="${esc(nm(c.a))} / ${esc(nm(c.b))}">
     <div class="cmp-row">${sideOf(c, c.a, 'red', cur === 'a')}<span class="cmp-vs">VS</span>${sideOf(c, c.b, 'blue', cur === 'b')}</div>
     <div class="cmp-row cmp-btns">${pick('a', 'red', c.a)}<span></span>${pick('b', 'blue', c.b)}</div>
+    <div class="cmp-extra">${pill('both', t('both'))}${pill('none', t('neither'))}</div>
     ${(!locked && st.pending[c.id]) ? `<div class="cmp-confirm"><button type="button" class="btn" data-confirm="${c.id}"${st.busy ? ' disabled' : ''}>${t('confirm')}</button></div>` : ''}
     ${st.saveMsg[c.id] ? `<p class="msg" role="alert">${esc(st.saveMsg[c.id])}</p>` : ''}
-    ${locked ? `<div class="cmp-res">${splitBar(st.results[c.id] || { a: 0, b: 0, both: 0, none: 0 })}</div>` : ''}
+    ${locked ? resultsBlock(c) : ''}
   </section>`;
 }
 function numbersCard(c) {
@@ -336,7 +339,7 @@ function homePage() {
     if (!list.length) return '';
     return `<section class="sec" data-sec="${esc(s.id)}"><div class="sec-h"><h2>${esc(secLabel(s.id))}<span class="cnt">${esc(t('cmpsN', { n: list.length }))}</span></h2></div><div class="cmp-list">${list.map(c => card(c, s.id)).join('')}</div></section>`;
   }).join('');
-  return `<div class="hd-row"><h1>${t('title')}</h1>${toolsBar()}</div>${totalVotes() ? `<p class="total-votes">${esc(t('totalVotes', { n: totalVotes() }))}</p>` : ''}<p class="idea-box">${esc(t('homeIdea'))}</p>${st.session ? '' : `<p class="guest-hint">${esc(t('guestHint'))} <a href="#/account">${esc(t('navAccount'))}</a></p>`}${blocks}`;
+  return `<div class="hd-row"><h1>${t('title')}</h1>${toolsBar()}</div>${totalVotes() ? `<p class="total-votes">${esc(t('totalVotes', { n: totalVotes() }))}</p>` : ''}<p class="idea-box">${esc(t('homeIdea'))}</p>${st.session ? '' : `<p class="guest-hint">${esc(t('guestHint'))} <a href="#/account">${esc(t('navAccount'))}</a></p>`}${blocks || (cmpDataReady ? '' : skel(3))}`;
 }
 function sectionsPage() {
   return `<h1>${esc(t('sectionsTitle'))}</h1><p class="intro">${esc(t('sectionsIntro'))}</p><div class="sec-grid">${secs.map(s => `<a class="sec-card" href="#/s/${encodeURIComponent(s.id)}">${art(s.id)}<span class="sec-meta"><b>${esc(secLabel(s.id))}</b><span>${esc(t('cmpsN', { n: (sections[s.id] || []).length }))}</span></span></a>`).join('')}</div>`;
@@ -344,12 +347,14 @@ function sectionsPage() {
 function sectionPage(id) {
   const s = secs.find(x => x.id === id); if (!s) return sectionsPage();
   const list = byVotes(sections[id] || []);
-  return `<p class="backlink"><a href="#/sections">&larr; ${esc(t('navSections'))}</a></p><div class="sec-banner">${art(id)}</div><h1>${esc(secLabel(id))}</h1>${list.length ? `<ul class="cmp-rows">${list.map(c => `<li><a href="#/c/${encodeURIComponent(c.id)}"><span class="row-t"><b>${esc(cmpTitle(c))}</b><span>${esc(cntLine(c))}</span></span>${st.mine[c.id] ? `<span class="row-badge">${esc(t('votedBadge'))}</span>` : `<span class="row-go">${esc(t('openVote'))}</span>`}</a></li>`).join('')}</ul>` : `<p class="intro">${esc(t('noneInSection'))}</p>`}`;
+  return `<p class="backlink"><a href="#/sections">&larr; ${esc(t('navSections'))}</a></p><div class="sec-banner">${art(id)}</div><h1>${esc(secLabel(id))}</h1>${(!list.length && !cmpDataReady) ? `<div class="cmp-list" aria-busy="true">${skel(2)}</div>` : list.length ? `<ul class="cmp-rows">${list.map(c => `<li><a href="#/c/${encodeURIComponent(c.id)}"><span class="row-t"><b>${esc(cmpTitle(c))}</b><span>${esc(cntLine(c))}</span></span>${st.mine[c.id] ? `<span class="row-badge">${esc(t('votedBadge'))}</span>` : `<span class="row-go">${esc(t('openVote'))}</span>`}</a></li>`).join('')}</ul>` : `<p class="intro">${esc(t('noneInSection'))}</p>`}`;
 }
 let cmpDataReady = false;
+const SK_CARD = '<div class="sk-card" aria-hidden="true"><div class="sk-row"><span class="sk-em"></span><span class="sk-vs"></span><span class="sk-em"></span></div><div class="sk-btns"><span class="sk-btn"></span><span class="sk-btn"></span></div><div class="sk-pills"><span class="sk-btn"></span><span class="sk-btn"></span></div></div>';
+const skel = n => `<div class="sk-list" aria-hidden="true">${Array.from({ length: n }, () => SK_CARD).join('')}</div>`;
 function cmpPage(id) {
-  const f = findCmp(id); if (!f) return cmpDataReady ? sectionsPage() : `<p class="intro" aria-busy="true">…</p>`;
-  return `<div class="hd-row"><h1>${t('title')}</h1>${toolsBar()}</div><p class="backlink"><a href="#/s/${encodeURIComponent(f.sec)}">&larr; ${esc(secLabel(f.sec))}</a></p><div class="cmp-list">${compare(f.c, f.sec)}</div>`;
+  const f = findCmp(id); if (!f) return cmpDataReady ? sectionsPage() : `<div class="cmp-list" aria-busy="true">${skel(1)}</div>`;
+  return `<div class="hd-row"><h1><a class="home-link" href="/">${t('title')}</a></h1>${toolsBar()}</div><p class="backlink"><a href="#/s/${encodeURIComponent(f.sec)}">&larr; ${esc(secLabel(f.sec))}</a></p><div class="cmp-list">${compare(f.c, f.sec)}</div>`;
 }
 function mePage() {
   const done = allCmps().filter(x => st.mine[x.c.id]);
@@ -406,6 +411,16 @@ root.addEventListener('click', async e => {
   }
 });
 const loadAll = () => Promise.all([loadTotals(), loadMine()]);
+let STATIC_TAIL = null;
+function staticTail() {
+  if (STATIC_TAIL) return STATIC_TAIL;
+  const out = [];
+  const push = el => { if (!el || el === root || el.tagName === 'SCRIPT' || el.contains(root)) return; out.push(el); };
+  if (root.parentElement && root.parentElement !== document.body) [...root.parentElement.children].forEach(push);
+  [...document.body.children].forEach(push);
+  STATIC_TAIL = out;
+  return out;
+}
 function render() {
   applyTheme();
   const r = parseRoute();
@@ -414,14 +429,18 @@ function render() {
   if (r.name === 'credits') { body = creditsPage(); nav = 'account'; }
   else if (r.name === 'sections') { body = sectionsPage(); nav = 'sections'; }
   else if (r.name === 'section') { body = sectionPage(r.id); nav = 'sections'; }
-  else if (r.name === 'cmp') { body = cmpPage(r.id); nav = 'home'; }
+  else if (r.name === 'cmp') { body = cmpPage(r.id); nav = ''; }
   else if (r.name === 'me') { body = mePage(); nav = 'me'; }
   else if (r.name === 'account') { body = accountPage(); nav = 'account'; }
   else if (r.name === 'support') { body = supportPage(); nav = 'support'; }
   else if (r.name === 'sform') { body = formPage(r.kind); nav = 'support'; }
   else if (r.name === 'faq') { body = faqPage(); nav = 'support'; }
   else { body = homePage(); nav = 'home'; }
-  root.innerHTML = body + botbar(nav) + (r.name === 'credits' ? '' : welcomeBox()) + shareFallbackBox();
+  const scPrev = root.querySelector('.scroller');
+  const keepScroll = scPrev ? scPrev.scrollTop : 0;
+  root.innerHTML = `<div class="scroller">${body}</div>` + botbar(nav) + (r.name === 'credits' ? '' : welcomeBox()) + shareFallbackBox();
+  const scNow = root.querySelector('.scroller');
+  if (scNow) { staticTail().forEach(el => scNow.appendChild(el)); if (keepScroll) scNow.scrollTop = keepScroll; }
   const vp = location.pathname + (location.hash || '');
   if (vp !== lastView) { lastView = vp; logView(vp); }
   if (active) { const el = root.querySelector(`[name="${active}"]`); if (el) el.focus(); }
@@ -483,7 +502,7 @@ root.addEventListener('keydown', e => { if (e.key === 'Escape' && st.welcome) { 
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => st.theme === 'system' && render());
 window.addEventListener('hashchange', () => {
   if (CMP_PATH) { const h = location.hash.replace(/^#/, ''); location.replace('/#' + (h || '/')); return; }
-  if (!location.hash.startsWith('#/support/')) { ['idea', 'problem'].forEach(k => { st.sup[k].ok = false; }); } render(); window.scrollTo(0, 0); });
+  if (!location.hash.startsWith('#/support/')) { ['idea', 'problem'].forEach(k => { st.sup[k].ok = false; }); } render(); const sc = root.querySelector('.scroller'); if (sc) sc.scrollTop = 0; else window.scrollTo(0, 0); });
 sb.auth.onAuthStateChange((ev, session) => {
   const was = st.session && st.session.user.id; st.session = session;
   if (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(async () => { if ((session && session.user.id) !== was || ev === 'INITIAL_SESSION') { st.pending = {}; st.authMsg = ''; await loadMine(); } render(); }, 0);
