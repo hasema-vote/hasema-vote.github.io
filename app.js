@@ -164,7 +164,7 @@ function applyTheme() {
   document.documentElement.setAttribute('data-cmp-theme', dark ? 'dark' : 'light');
   document.documentElement.lang = lang();
   document.documentElement.dir = RTL.includes(lang()) ? 'rtl' : 'ltr';
-  document.title = 'المقارنة الحاسمة - The Decisive Comparison';
+  if (!CMP_PATH) document.title = 'المقارنة الحاسمة - The Decisive Comparison';
 }
 
 async function loadMine() {
