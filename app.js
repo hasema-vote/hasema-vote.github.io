@@ -179,7 +179,7 @@ async function loadResult(cid) {
 }
 
 const emblem = s => `<span class="cmp-emblem${s.logo ? ' is-logo' : ''}${s.wide ? ' is-wide' : ''}${s.big ? ' is-big' : ''}${s.fit === 'contain' ? ' is-contain' : ''}">${s.img ? `<img src="${s.img}" alt="${esc(nm(s))}"${s.pos ? ` style="object-position:${s.pos}"` : ''}>` : ''}</span>`;
-const sideOf = (c, s, tone, on) => `<a class="cmp-side cmp-${tone}${on ? ' is-on' : ''}" href="#/c/${encodeURIComponent(c.id)}"><span class="cmp-emblem-wrap">${emblem(s)}${on ? `<span class="cmp-tick" aria-hidden="true">✓</span>` : ''}</span><span class="cmp-name">${esc(nm(s))}</span>${s.sub ? `<span class="cmp-sub">${esc(n(s.sub))}</span>` : ''}</a>`;
+const sideOf = (c, s, tone, on) => `<a class="cmp-side cmp-${tone}${on ? ' is-on' : ''}" href="/c/${encodeURIComponent(c.id)}/"><span class="cmp-emblem-wrap">${emblem(s)}${on ? `<span class="cmp-tick" aria-hidden="true">✓</span>` : ''}</span><span class="cmp-name">${esc(nm(s))}</span>${s.sub ? `<span class="cmp-sub">${esc(n(s.sub))}</span>` : ''}</a>`;
 function splitBar(r) {
   const ab = r.a + r.b;
   const pa = ab ? Math.round(r.a * 100 / ab) : 0, pb = ab ? 100 - pa : 0;
@@ -220,7 +220,7 @@ function numbersCard(c) {
 const totalVotes = () => Object.keys(totals).reduce((n, k) => n + (Number(totals[k]) || 0), 0);
 const byVotes = list => list.slice().sort((x, y) => ((Number(totals[y.id]) || 0) - (Number(totals[x.id]) || 0)) || ((Number(x.pos) || 0) - (Number(y.pos) || 0)));
 const siteUrl = () => location.origin + location.pathname;
-const cmpUrl = id => location.origin + location.pathname + '#/c/' + encodeURIComponent(id);
+const cmpUrl = id => location.origin + '/c/' + encodeURIComponent(id) + '/';
 const SHARE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.6l6.8 3.9M15.4 6.5l-6.8 3.9"/></svg>';
 const shareBtn = (kind, id) => `<button type="button" class="share-btn" data-share="${kind}${id ? '|' + esc(id) : ''}">${SHARE_ICON}<span>${esc(t('shareLabel'))}</span></button>`;
 const sharePayload = (kind, id) => {
@@ -347,14 +347,14 @@ function sectionsPage() {
 function sectionPage(id) {
   const s = secs.find(x => x.id === id); if (!s) return sectionsPage();
   const list = byVotes(sections[id] || []);
-  return `<p class="backlink"><a href="#/sections">&larr; ${esc(t('navSections'))}</a></p><div class="sec-banner">${art(id)}</div><h1>${esc(secLabel(id))}</h1>${(!list.length && !cmpDataReady) ? `<div class="cmp-list" aria-busy="true">${skel(2)}</div>` : list.length ? `<ul class="cmp-rows">${list.map(c => `<li><a href="#/c/${encodeURIComponent(c.id)}"><span class="row-t"><b>${esc(cmpTitle(c))}</b><span>${esc(cntLine(c))}</span></span>${st.mine[c.id] ? `<span class="row-badge">${esc(t('votedBadge'))}</span>` : `<span class="row-go">${esc(t('openVote'))}</span>`}</a></li>`).join('')}</ul>` : `<p class="intro">${esc(t('noneInSection'))}</p>`}`;
+  return `<p class="backlink"><a href="#/sections">&larr; ${esc(t('navSections'))}</a></p><div class="sec-banner">${art(id)}</div><h1>${esc(secLabel(id))}</h1>${(!list.length && !cmpDataReady) ? `<div class="cmp-list" aria-busy="true">${skel(2)}</div>` : list.length ? `<ul class="cmp-rows">${list.map(c => `<li><a href="/c/${encodeURIComponent(c.id)}/"><span class="row-t"><b>${esc(cmpTitle(c))}</b><span>${esc(cntLine(c))}</span></span>${st.mine[c.id] ? `<span class="row-badge">${esc(t('votedBadge'))}</span>` : `<span class="row-go">${esc(t('openVote'))}</span>`}</a></li>`).join('')}</ul>` : `<p class="intro">${esc(t('noneInSection'))}</p>`}`;
 }
 let cmpDataReady = false;
 const SK_CARD = '<div class="sk-card" aria-hidden="true"><div class="sk-row"><span class="sk-em"></span><span class="sk-vs"></span><span class="sk-em"></span></div><div class="sk-btns"><span class="sk-btn"></span><span class="sk-btn"></span></div><div class="sk-pills"><span class="sk-btn"></span><span class="sk-btn"></span></div></div>';
 const skel = n => `<div class="sk-list" aria-hidden="true">${Array.from({ length: n }, () => SK_CARD).join('')}</div>`;
 function cmpPage(id) {
   const f = findCmp(id); if (!f) return cmpDataReady ? sectionsPage() : `<div class="cmp-list" aria-busy="true">${skel(1)}</div>`;
-  return `<div class="hd-row"><h1><a class="home-link" href="/">${t('title')}</a></h1>${toolsBar()}</div><p class="backlink"><a href="#/s/${encodeURIComponent(f.sec)}">&larr; ${esc(secLabel(f.sec))}</a></p><div class="cmp-list">${compare(f.c, f.sec)}</div>`;
+  return `<div class="hd-row"><div class="site-name"><a class="home-link" href="/">${t('title')}</a></div>${toolsBar()}</div><p class="backlink"><a href="#/s/${encodeURIComponent(f.sec)}">&larr; ${esc(secLabel(f.sec))}</a></p><div class="cmp-list">${compare(f.c, f.sec)}</div>`;
 }
 function mePage() {
   const done = allCmps().filter(x => st.mine[x.c.id]);
