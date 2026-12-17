@@ -223,7 +223,7 @@ h1{font:900 19px/1.3 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic"
 
 /* --- الهيدر --- */
 .hd-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.hd-row h1{font:900 15px/1.2 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink);letter-spacing:-.2px;margin:0;text-align:start}
+.hd-row h1,.hd-row .site-name{font:900 15px/1.2 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink);letter-spacing:-.2px;margin:0;text-align:start}
 .cmp-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0;flex-wrap:nowrap}
 .cmp-lang-btn{display:inline-flex;align-items:center;gap:4px;min-height:0;padding:2px 0;border:0;border-radius:999px;background:transparent;color:var(--j-ink-3);font:600 8.5px/1.6 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif}
 .cmp-lang-btn[aria-expanded="true"]{color:var(--j-ink)}
@@ -381,14 +381,15 @@ h1{font:900 19px/1.3 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic"
 .cmp-pill.sup-cats{}
 @media (min-width:768px){
   .page{padding:26px 20px 110px}
-  .hd-row h1{font-size:16px}
+  .hd-row h1,.hd-row .site-name{font-size:16px}
   .botbar{inset-inline:50% auto;width:520px;transform:translateX(-50%);bottom:12px;border:1px solid var(--j-line);border-radius:18px}
   html[dir=rtl] .botbar{transform:translateX(50%)}
 }
 
 /* --- static page text (below the fold) --- */
 .about-cmp{margin:38px 0 0;padding:24px 0 0;border-top:1px solid var(--ds-hairline)}
-.about-cmp h2{font-size:19px;line-height:1.5;margin:0 0 10px}
+.about-cmp h2,.about-cmp h1{font-size:19px;line-height:1.5;margin:0 0 10px}
+.about-cmp h1{font-weight:700;font-family:inherit;text-align:start;letter-spacing:normal;color:var(--j-ink)}
 .about-cmp h3{font-size:15px;margin:20px 0 8px}
 .about-cmp p{margin:0 0 12px;color:var(--ds-ink-2);font-size:15px;line-height:1.85}
 .about-sides{font-size:15px}
