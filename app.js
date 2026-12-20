@@ -501,32 +501,33 @@ const SUPCATS = { idea: ['feature', 'improve', 'other'], problem: ['login', 'vot
 const CATLBL = { feature: 'catFeature', improve: 'catImprove', other: 'catOther', login: 'catLogin', vote: 'catVote' };
 st.sup = { idea: { cat: '', text: '', msg: '', ok: false, busy: false }, problem: { cat: '', text: '', msg: '', ok: false, busy: false } };
 
+const gname = g => (g.nameKey && S[g.nameKey] ? t(g.nameKey) : g.name);
 function gamesPage() {
   const out = GAMES.filter(g => g.published && g.downloadable);
   const soon = GAMES.filter(g => g.published && !g.downloadable);
   const cards = out.map(g => {
-    const size = g.sizeMB ? `${g.sizeMB} ميجا` : '';
-    const ver = g.version ? `الإصدار ${g.version}${g.build ? ' · بناء ' + g.build : ''}` : '';
+    const size = g.sizeMB ? t('gameSizeMB', { n: g.sizeMB }) : '';
+    const ver = g.version ? t('gameVersion', { v: g.version }) + (g.build ? ' · ' + t('gameBuild', { b: g.build }) : '') : '';
     return `<article class="game-card">
       <span class="game-icon" aria-hidden="true">${g.iconUrl ? `<img src="${esc(g.iconUrl)}" alt="">` : (g.icon || '🎮')}</span>
       <div class="game-body">
-        <h2 class="game-name">${esc(g.name)}</h2>
+        <h2 class="game-name">${esc(gname(g))}</h2>
         <p class="game-desc">${esc(g.tagline)}</p>
         <p class="game-meta">${ver ? `<span class="game-chip">${esc(ver)}</span>` : ''}<span class="game-chip" data-size-for="${esc(g.id)}">${esc(size)}</span></p>
-        <a class="game-btn" href="${esc(g.apk)}" download rel="noopener">${DL_ICON}<span>نزّل</span></a>
+        <a class="game-btn" href="${esc(g.apk)}" download rel="noopener">${DL_ICON}<span>${esc(t('gameDownload'))}</span></a>
       </div>
     </article>`;
   }).join('');
   const teasers = soon.map(g => `<div class="game-soon">
       ${g.iconUrl ? `<img class="game-soon-ico" src="${esc(g.iconUrl)}" alt="">` : `<span class="game-soon-ico" aria-hidden="true">${g.icon || '🎮'}</span>`}
-      <b class="game-soon-name">${esc(g.name)}</b>
-      <span class="game-soon-tag"><i aria-hidden="true"></i>قريبًا<i aria-hidden="true"></i></span>
+      <b class="game-soon-name">${esc(gname(g))}</b>
+      <span class="game-soon-tag"><i aria-hidden="true"></i>${esc(t('gameSoon'))}<i aria-hidden="true"></i></span>
     </div>`).join('');
-  return `<h1>العبنا</h1>
+  return `<h1>${esc(t('navGames'))}</h1>
   <section class="games-banner">
     <span class="gb-ico" aria-hidden="true">${icon('games')}</span>
-    <p class="gb-lead">هنا هينزل كل لعبة من الألعاب اللي بعملها: ملف APK تنزّله على الموبايل وتثبّته من غير جوجل بلاي.</p>
-    <p class="gb-sub">وكل لعبة معاها شرحها. الحكاية كلها تسلية.</p>
+    <p class="gb-lead">${esc(t('gamesLead'))}</p>
+    <p class="gb-sub">${esc(t('gamesSub'))}</p>
   </section>
   ${teasers}
   ${cards}`;
@@ -534,8 +535,8 @@ function gamesPage() {
 
 function fmtSize(b) {
   if (!b) return '';
-  if (b >= 1048576) return (b / 1048576).toFixed(1) + ' ميجا';
-  return Math.max(1, Math.round(b / 1024)) + ' كيلو';
+  if (b >= 1048576) return t('gameSizeMB', { n: (b / 1048576).toFixed(1) });
+  return t('gameSizeKB', { n: Math.max(1, Math.round(b / 1024)) });
 }
 async function refreshGameSizes() {
   const chips = [...document.querySelectorAll('[data-size-for]')];
