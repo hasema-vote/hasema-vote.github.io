@@ -8,6 +8,7 @@ export const GAMES = [
     tagline: 'لعبة مطعم بالمنظور الأول: بتطبخ وتخدم الزباين، وكل يوم بتكبّر مطعمك وتشتري معدات أحسن. بتشتغل من غير نت، ومع أصحابك على نفس الواي فاي.',
     icon: '🍽️',
     iconUrl: '',
+    image: 'games/matamna-card.jpg',
     version: '3.9.7d',
     build: '131',
     sizeMB: 4.2,
