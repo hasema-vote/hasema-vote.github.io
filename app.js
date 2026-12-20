@@ -511,7 +511,7 @@ function gamesPage() {
       <div class="game-body">
         <h2 class="game-name">${esc(g.name)}</h2>
         <p class="game-desc">${esc(g.tagline)}</p>
-        <p class="game-meta">${ver ? `<span class="game-chip">${esc(ver)}</span>` : ''}${size ? `<span class="game-chip">${esc(size)}</span>` : ''}</p>
+        <p class="game-meta">${ver ? `<span class="game-chip">${esc(ver)}</span>` : ''}<span class="game-chip" data-size-for="${esc(g.id)}">${esc(size)}</span></p>
         ${soon
           ? `<button type="button" class="game-btn is-soon" disabled>قريبًا</button>`
           : `<a class="game-btn" href="${esc(g.apk)}" download rel="noopener">${DL_ICON}<span>نزّل</span></a>`}
@@ -521,6 +521,24 @@ function gamesPage() {
   return `<h1>نزّل لعبتنا</h1>
   <p class="games-intro">ألعابنا بتشتغل على أندرويد، من غير جوجل بلاي. نزّل الملف، افتحه على الموبايل، ووافق على التثبيت.</p>
   <div class="game-list">${cards || '<p class="intro">مفيش ألعاب متاحة دلوقتي.</p>'}</div>`;
+}
+
+function fmtSize(b) {
+  if (!b) return '';
+  if (b >= 1048576) return (b / 1048576).toFixed(1) + ' ميجا';
+  return Math.max(1, Math.round(b / 1024)) + ' كيلو';
+}
+async function refreshGameSizes() {
+  const chips = [...document.querySelectorAll('[data-size-for]')];
+  for (const chip of chips) {
+    const g = GAMES.find(x => x.id === chip.dataset.sizeFor);
+    if (!g || !g.apk) continue;
+    try {
+      const r = await fetch(g.apk, { method: 'HEAD', cache: 'no-store' });
+      const len = Number(r.headers.get('content-length'));
+      if (len > 0) chip.textContent = fmtSize(len);
+    } catch (e) {}
+  }
 }
 const DL_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg>';
 
@@ -597,6 +615,7 @@ function render() {
   root.innerHTML = `<div class="scroller">${body}</div>` + botbar(nav) + (r.name === 'credits' ? '' : welcomeBox()) + shareFallbackBox();
   const scNow = root.querySelector('.scroller');
   if (scNow) { staticTail().forEach(el => scNow.appendChild(el)); if (keepScroll) scNow.scrollTop = keepScroll; }
+  if (r.name === 'games') setTimeout(refreshGameSizes, 0);
   const vp = location.pathname + (location.hash || '');
   if (vp !== lastView) { lastView = vp; logView(vp); }
   if (active) { const el = root.querySelector(`[name="${active}"]`); if (el) el.focus(); }
