@@ -5,6 +5,7 @@ export const GAMES = [
   {
     id: 'matamna',
     name: 'مطعمنا',
+    nameKey: 'gameMatamna',
     tagline: 'لعبة مطعم بالمنظور الأول: بتطبخ وتخدم الزباين، وكل يوم بتكبّر مطعمك وتشتري معدات أحسن. بتشتغل من غير نت، ومع أصحابك على نفس الواي فاي.',
     icon: '🍽️',
     iconUrl: 'games/mat-icon-small.png',
