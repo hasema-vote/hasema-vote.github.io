@@ -104,7 +104,7 @@ html[data-cmp-theme="dark"] { color-scheme: dark; --ds-page: #17151a; --ds-ink: 
 
 /* redesign: bottom bar, sections, section page, results, account */
 .page { padding-bottom: 104px; }
-.botbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: var(--ds-raised); border-top: 1px solid var(--ds-hairline); box-shadow: 0 -4px 18px rgba(0,0,0,.08); }
+.botbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: var(--ds-raised); border-top: 1px solid var(--ds-hairline); box-shadow: 0 -4px 18px rgba(0,0,0,.08); }
 .botbar a { padding: 0 1px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; border-radius: 12px; text-decoration: none; color: var(--ds-ink-2); font-size: 11px; font-weight: 600; }
 .botbar a.is-on { color: var(--ds-ink); background: var(--ds-hairline); }
 .botbar a span { line-height: 1.2; text-align: center; }
@@ -456,3 +456,15 @@ html.app-shell .botbar{position:static;inset:auto;transform:none;width:auto;bord
 .game-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:11px;border-radius:12px;border:1.5px solid var(--j-ink);background:var(--j-ink);color:var(--j-bg);font:800 12px/1.5 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;text-decoration:none}
 .game-btn:active{opacity:.8}
 .game-btn.is-soon{border-color:var(--j-line);background:transparent;color:var(--j-ink-3);cursor:default}
+
+/* --- العبنا --- */
+.games-banner{margin:0 0 16px;padding:18px 16px 16px;border:1px solid var(--j-line);border-radius:18px;background:var(--j-card)}
+.gb-ico{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--j-chip);color:var(--j-ink);margin:0 0 12px}
+.gb-ico svg{width:24px;height:24px}
+.gb-lead{margin:0 0 8px;font:700 12.5px/1.95 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink)}
+.gb-sub{margin:0;font:500 11.5px/1.9 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink-3)}
+.game-soon{position:relative;margin:0;padding:9px;border:1.5px solid var(--j-line-2);border-radius:18px;background:var(--j-card)}
+.game-soon-art{position:relative;border-radius:12px;overflow:hidden;background:var(--j-chip);aspect-ratio:16/9}
+.game-soon-art img{width:100%;height:100%;object-fit:cover;display:block}
+.game-soon-ico{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;line-height:1}
+.game-soon-tag{position:absolute;inset-block-end:20px;inset-inline-start:20px;padding:5px 15px;border-radius:999px;background:var(--j-bg);border:1px solid var(--j-line-2);color:var(--j-ink);font:800 11.5px/1.7 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif}
