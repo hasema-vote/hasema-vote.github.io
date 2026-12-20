@@ -1,5 +1,6 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { LANGS, FLAG, NATIVE, RTL, S, detect, fmt, NAMES } from './i18n.js';
+import { GAMES } from './games.js';
 import './extra.js';
 import './nav-i18n.js';
 import './support-i18n.js';
@@ -142,6 +143,7 @@ function parseRoute() {
   if (h === '/me') return { name: 'me' };
   if (h === '/account') return { name: 'account' };
   if (h === '/support') return { name: 'support' };
+  if (h === '/games') return { name: 'games' };
   if (h === '/support/idea') return { name: 'sform', kind: 'idea' };
   if (h === '/support/problem') return { name: 'sform', kind: 'problem' };
   if (h === '/support/faq') return { name: 'faq' };
@@ -467,7 +469,7 @@ function homePage() {
     if (!list.length) return '';
     return `<section class="sec" data-sec="${esc(s.id)}"><div class="sec-h"><h2>${esc(secLabel(s.id))}<span class="cnt">${esc(t('cmpsN', { n: list.length }))}</span></h2></div><div class="cmp-list">${list.map(c => card(c, s.id)).join('')}</div></section>`;
   }).join('');
-  return `<div class="hd-row"><h1>${t('title')}</h1>${toolsBar()}</div>${totalVotes() ? `<p class="total-votes">${esc(t('totalVotes', { n: totalVotes() }))}</p>` : ''}<p class="idea-box">${esc(t('homeIdea'))}</p>${st.session ? '' : `<p class="guest-hint">${esc(t('guestHint'))} <a href="#/account">${esc(t('navAccount'))}</a></p>`}${blocks || (cmpDataReady ? '' : skel(3))}`;
+  return `<div class="hd-row"><h1>${t('title')}</h1>${toolsBar()}</div>${totalVotes() ? `<p class="total-votes">${esc(t('totalVotes', { n: totalVotes() }))}</p>` : ''}<p class="idea-box">${esc(t('homeIdea'))}</p><p class="home-games"><a href="#/games"><span aria-hidden="true">🎮</span> نزّل لعبتنا</a></p>${st.session ? '' : `<p class="guest-hint">${esc(t('guestHint'))} <a href="#/account">${esc(t('navAccount'))}</a></p>`}${blocks || (cmpDataReady ? '' : skel(3))}`;
 }
 function sectionsPage() {
   return `<h1>${esc(t('sectionsTitle'))}</h1><p class="intro">${esc(t('sectionsIntro'))}</p><div class="sec-grid">${secs.map(s => `<a class="sec-card" href="#/s/${encodeURIComponent(s.id)}">${art(s.id)}<span class="sec-meta"><b>${esc(secLabel(s.id))}</b><span>${esc(t('cmpsN', { n: (sections[s.id] || []).length }))}</span></span></a>`).join('')}</div>`;
@@ -497,9 +499,34 @@ function accountPage() {
 const SUPCATS = { idea: ['feature', 'improve', 'other'], problem: ['login', 'vote', 'other'] };
 const CATLBL = { feature: 'catFeature', improve: 'catImprove', other: 'catOther', login: 'catLogin', vote: 'catVote' };
 st.sup = { idea: { cat: '', text: '', msg: '', ok: false, busy: false }, problem: { cat: '', text: '', msg: '', ok: false, busy: false } };
+
+function gamesPage() {
+  const list = GAMES.filter(g => g.published);
+  const cards = list.map(g => {
+    const soon = !g.downloadable;
+    const size = g.sizeMB ? `${g.sizeMB} ميجا` : '';
+    const ver = g.version ? `الإصدار ${g.version}${g.build ? ' · بناء ' + g.build : ''}` : '';
+    return `<article class="game-card">
+      <span class="game-icon" aria-hidden="true">${g.iconUrl ? `<img src="${esc(g.iconUrl)}" alt="">` : (g.icon || '🎮')}</span>
+      <div class="game-body">
+        <h2 class="game-name">${esc(g.name)}</h2>
+        <p class="game-desc">${esc(g.tagline)}</p>
+        <p class="game-meta">${ver ? `<span class="game-chip">${esc(ver)}</span>` : ''}${size ? `<span class="game-chip">${esc(size)}</span>` : ''}</p>
+        ${soon
+          ? `<button type="button" class="game-btn is-soon" disabled>قريبًا</button>`
+          : `<a class="game-btn" href="${esc(g.apk)}" download rel="noopener">${DL_ICON}<span>نزّل</span></a>`}
+      </div>
+    </article>`;
+  }).join('');
+  return `<h1>نزّل لعبتنا</h1>
+  <p class="games-intro">ألعابنا بتشتغل على أندرويد، من غير جوجل بلاي. نزّل الملف، افتحه على الموبايل، ووافق على التثبيت.</p>
+  <div class="game-list">${cards || '<p class="intro">مفيش ألعاب متاحة دلوقتي.</p>'}</div>`;
+}
+const DL_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg>';
+
 function supportPage() {
   const card = (to, ico, k, sub) => `<a class="sec-card sup-card" href="#${to}"><span class="sup-ico" aria-hidden="true">${ico}</span><span class="sup-t"><b>${esc(t(k))}</b><span>${esc(t(sub))}</span></span><span class="sup-arrow" aria-hidden="true">&rsaquo;</span></a>`;
-  return `<h1>${esc(t('supTitle'))}</h1><p class="intro">${esc(t('supIntro'))}</p><div class="sup-list">${card('/support/idea', '💡', 'supIdea', 'supIdeaSub')}${card('/support/problem', '🛠️', 'supProblem', 'supProbSub')}${card('/support/faq', '❓', 'supFaq', 'supFaqSub')}</div><div class="share-block">${shareBtn('site')}</div>`;
+  return `<h1>${esc(t('supTitle'))}</h1><p class="intro">${esc(t('supIntro'))}</p><div class="sup-list"><a class="sec-card sup-card" href="#/games"><span class="sup-ico" aria-hidden="true">🎮</span><span class="sup-t"><b>نزّل لعبتنا</b><span>ألعابنا على أندرويد، تنزيل مباشر</span></span><span class="sup-arrow" aria-hidden="true">&rsaquo;</span></a>${card('/support/idea', '💡', 'supIdea', 'supIdeaSub')}${card('/support/problem', '🛠️', 'supProblem', 'supProbSub')}${card('/support/faq', '❓', 'supFaq', 'supFaqSub')}</div><div class="share-block">${shareBtn('site')}</div>`;
 }
 function formPage(kind) {
   const f = st.sup[kind];
@@ -560,6 +587,7 @@ function render() {
   else if (r.name === 'cmp') { body = cmpPage(r.id); nav = ''; }
   else if (r.name === 'me') { body = mePage(); nav = 'me'; }
   else if (r.name === 'account') { body = accountPage(); nav = 'account'; }
+  else if (r.name === 'games') { body = gamesPage(); nav = ''; }
   else if (r.name === 'support') { body = supportPage(); nav = 'support'; }
   else if (r.name === 'sform') { body = formPage(r.kind); nav = 'support'; }
   else if (r.name === 'faq') { body = faqPage(); nav = 'support'; }
