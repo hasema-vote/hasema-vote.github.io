@@ -197,7 +197,7 @@ function card(c, sec) {
   const dis = k => (locked && locked !== k) ? ' disabled' : '';
   const pick = (k, tone, s) => `<button type="button" class="cmp-pick cmp-${tone}${cur === k ? ' is-on' : ''}" data-pick="${c.id}|${k}" aria-pressed="${cur === k}"${dis(k)}>${esc(t('pick', { name: nm(s) }))}</button>`;
   const pill = (k, txt) => `<button type="button" class="cmp-pill${cur === k ? ' is-on' : ''}" data-pick="${c.id}|${k}" aria-pressed="${cur === k}"${dis(k)}>${esc(txt)}</button>`;
-  return `<section class="cmp${locked ? ' is-voted' : ''}" data-sec="${esc(sec)}" aria-label="${esc(nm(c.a))} / ${esc(nm(c.b))}">
+  return `<section class="cmp${locked ? ' is-voted' : ''}" data-sec="${esc(sec)}" data-cmp="${esc(c.id)}" aria-label="${esc(nm(c.a))} / ${esc(nm(c.b))}">
     <div class="cmp-row">${sideOf(c, c.a, 'red', cur === 'a')}<span class="cmp-vs">VS</span>${sideOf(c, c.b, 'blue', cur === 'b')}</div>
     <div class="cmp-row cmp-btns">${pick('a', 'red', c.a)}<span></span>${pick('b', 'blue', c.b)}</div>
     <div class="cmp-extra">${pill('both', t('both'))}${pill('none', t('neither'))}</div>
@@ -223,6 +223,132 @@ const siteUrl = () => location.origin + location.pathname;
 const cmpUrl = id => location.origin + '/c/' + encodeURIComponent(id) + '/';
 const SHARE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.6l6.8 3.9M15.4 6.5l-6.8 3.9"/></svg>';
 const shareBtn = (kind, id) => `<button type="button" class="share-btn" data-share="${kind}${id ? '|' + esc(id) : ''}">${SHARE_ICON}<span>${esc(t('shareLabel'))}</span></button>`;
+
+const IMG_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.6" cy="9.6" r="1.5"/><path d="M4 17.2l4.8-3.9 3.4 2.9 2.9-2.4L20 17"/></svg>';
+const imgStrings = () => (lang() === 'ar'
+  ? { btn: 'شارك صورة النتيجة', saved: 'الصورة اتحفظت في جهازك، ابعتها في واتساب.', failed: 'مش عارف أعمل الصورة دلوقتي.', shareTitle: 'نتيجة المقارنة', siteName: 'المقارنة الحاسمة', total: 'إجمالي الأصوات', both: 'الاتنين', none: 'ولا واحد', site: 'hasema-vote.github.io' }
+  : { btn: 'Share the result as an image', saved: 'Image saved to your device. Send it on WhatsApp.', failed: 'Could not build the image right now.', shareTitle: 'Comparison result', siteName: 'The Decisive Comparison', total: 'Total votes', both: 'Both', none: 'Neither', site: 'hasema-vote.github.io' });
+const imgShareBtn = id => `<button type="button" class="share-btn share-btn-img" data-shareimg="${esc(id)}">${IMG_ICON}<span>${esc(imgStrings().btn)}</span></button>`;
+
+function drawResultCard(c, r, cardEl) {
+  const W = 1080, H = 1350;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  const S = imgStrings();
+  const F = (w, s) => `${w} ${s}px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Arabic", "Cairo", Tahoma, Arial, sans-serif`;
+  const bg = x.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#0d0f14'); bg.addColorStop(1, '#181d2a');
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#d62839'; x.fillRect(0, 0, W / 2, 12);
+  x.fillStyle = '#1f5fd1'; x.fillRect(W / 2, 0, W / 2, 12);
+
+  x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+
+  x.fillStyle = '#8b93a7'; x.font = F(600, 34); x.fillText(S.siteName, W / 2, 100);
+
+  let size = 66;
+  const title = cmpTitle(c);
+  const maxTitle = W - 150;
+  while (size > 34) { x.font = F(800, size); if (x.measureText(title).width <= maxTitle) break; size -= 2; }
+  x.fillStyle = '#f4f6fa'; x.font = F(800, size);
+  x.fillText(title, W / 2, 200);
+
+  const ab = r.a + r.b;
+  const pa = ab ? Math.round(r.a * 100 / ab) : 0, pb = ab ? 100 - pa : 0;
+  const tot = r.a + r.b + r.both + r.none;
+
+  const cy = 470, rad = 128;
+  const cols = [{ s: c.a, pct: pa, cx: W / 2 + 250, color: '#d62839' }, { s: c.b, pct: pb, cx: W / 2 - 250, color: '#1f5fd1' }];
+  const imgs = cardEl ? [...cardEl.querySelectorAll('.cmp-side .cmp-emblem img')] : [];
+  cols.forEach((col, i) => {
+    const img = imgs[i];
+    if (img && img.complete && img.naturalWidth) {
+      x.save();
+      x.beginPath(); x.arc(col.cx, cy, rad, 0, Math.PI * 2); x.closePath(); x.clip();
+      const k = Math.max(2 * rad / img.naturalWidth, 2 * rad / img.naturalHeight);
+      const iw = img.naturalWidth * k, ih = img.naturalHeight * k;
+      x.drawImage(img, col.cx - iw / 2, cy - ih / 2, iw, ih);
+      x.restore();
+    } else {
+      x.beginPath(); x.arc(col.cx, cy, rad, 0, Math.PI * 2);
+      x.fillStyle = '#1c2130'; x.fill();
+    }
+    x.beginPath(); x.arc(col.cx, cy, rad, 0, Math.PI * 2);
+    x.lineWidth = 7; x.strokeStyle = col.color; x.stroke();
+
+    const nmText = nm(col.s);
+    let ns = 46;
+    while (ns > 26) { x.font = F(700, ns); if (x.measureText(nmText).width <= 420) break; ns -= 2; }
+    x.fillStyle = '#eef1f7'; x.font = F(700, ns);
+    x.fillText(nmText, col.cx, cy + rad + 66);
+
+    x.fillStyle = col.color; x.font = F(900, 96);
+    x.direction = 'ltr'; x.fillText(col.pct + '%', col.cx, cy + rad + 176); x.direction = 'rtl';
+  });
+
+  const barX = 140, barY = 830, barW = W - 280, barH = 30, r2 = 15;
+  x.save();
+  x.beginPath();
+  if (x.roundRect) { x.roundRect(barX, barY, barW, barH, r2); } else { x.rect(barX, barY, barW, barH); }
+  x.clip();
+  x.fillStyle = '#252b3a'; x.fillRect(barX, barY, barW, barH);
+  const wA = Math.round(barW * pa / 100);
+  x.fillStyle = '#d62839'; x.fillRect(barX + barW - wA, barY, wA, barH);
+  x.fillStyle = '#1f5fd1'; x.fillRect(barX, barY, barW - wA, barH);
+  x.restore();
+
+  const pbo = tot ? Math.round(r.both * 100 / tot) : 0, pno = tot ? Math.round(r.none * 100 / tot) : 0;
+  const iso = v => '\u2066' + v + '\u2069';
+  x.fillStyle = '#9aa3b7'; x.font = F(600, 34);
+  x.fillText(`${S.both} ${iso(pbo + '%')}  ·  ${S.none} ${iso(pno + '%')}`, W / 2, 930);
+
+  x.fillStyle = '#f4f6fa'; x.font = F(800, 46);
+  x.fillText(`${S.total} ${iso(String(tot))}`, W / 2, 1020);
+
+  const bw = 640, bh = 84, bx = (W - bw) / 2, by = 1192;
+  x.beginPath();
+  if (x.roundRect) { x.roundRect(bx, by, bw, bh, 42); } else { x.rect(bx, by, bw, bh); }
+  x.fillStyle = '#20263a'; x.fill();
+  x.strokeStyle = '#3a4358';
+  x.lineWidth = 2; x.stroke();
+  x.fillStyle = '#cfd6e6'; x.font = F(700, 38);
+  x.fillText(S.site, W / 2, by + 56);
+
+  return cv;
+}
+
+function blobFromCanvas(cv) {
+  const url = cv.toDataURL('image/png');
+  const bin = atob(url.split(',')[1]);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: 'image/png' });
+}
+
+async function shareResultImage(cid) {
+  const S = imgStrings();
+  const f = findCmp(cid);
+  if (!f) return;
+  const r = st.results[cid] || { a: 0, b: 0, both: 0, none: 0 };
+  const cardEl = document.querySelector('.cmp[data-cmp="' + cid.replace(/"/g, '') + '"]');
+  let blob;
+  try { blob = blobFromCanvas(drawResultCard(f.c, r, cardEl)); }
+  catch (e) { st.imgMsg = { id: cid, text: S.failed }; render(); return; }
+  const name = 'hasema-' + cid + '.png';
+  const file = new File([blob], name, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: S.shareTitle }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  st.imgMsg = { id: cid, text: S.saved };
+  render();
+}
+
 const sharePayload = (kind, id) => {
   if (kind === 'cmp') {
     const f = findCmp(id);
@@ -253,7 +379,7 @@ function compare(c, sec) {
   const label = cur ? { a: nm(c.a), b: nm(c.b), both: t('both'), none: t('neither') }[cur] : '';
   const btn = (k, cls, txt) => `<button type="button" class="${cls}${cur === k ? ' is-on' : ''}" data-pick="${c.id}|${k}" aria-pressed="${cur === k}"${dis(k)}>${esc(txt)}</button>`;
   const side = (s, tone, on) => `<div class="cmp-side cmp-${tone}${on ? ' is-on' : ''}"><span class="cmp-emblem-wrap">${emblem(s)}${on ? `<span class="cmp-tick" aria-hidden="true">✓</span>` : ''}</span><span class="cmp-name">${esc(nm(s))}</span>${s.sub ? `<span class="cmp-sub">${esc(n(s.sub))}</span>` : ''}</div>`;
-  return `<section class="cmp${locked ? ' is-voted' : ''}" data-sec="${esc(sec)}" aria-label="${esc(nm(c.a))} / ${esc(nm(c.b))}">
+  return `<section class="cmp${locked ? ' is-voted' : ''}" data-sec="${esc(sec)}" data-cmp="${esc(c.id)}" aria-label="${esc(nm(c.a))} / ${esc(nm(c.b))}">
     <div class="cmp-row">${side(c.a, 'red', cur === 'a')}<span class="cmp-vs big">VS</span>${side(c.b, 'blue', cur === 'b')}</div>
     <div class="cmp-row cmp-btns">${btn('a', 'cmp-pick cmp-red', t('pick', { name: nm(c.a) }))}<span></span>${btn('b', 'cmp-pick cmp-blue', t('pick', { name: nm(c.b) }))}</div>
     <div class="cmp-extra">${btn('both', 'cmp-pill', t('both'))}${btn('none', 'cmp-pill', t('neither'))}</div>
@@ -263,6 +389,8 @@ function compare(c, sec) {
     ${locked ? resultsBlock(c) : ''}
     ${locked ? numbersCard(c) : ''}
     ${locked ? shareBtn('cmp', c.id) : ''}
+    ${locked ? imgShareBtn(c.id) : ''}
+    ${(locked && st.imgMsg && st.imgMsg.id === c.id) ? `<p class="msg" role="status">${esc(st.imgMsg.text)}</p>` : ''}
   </section>`;
 }
 function credits() {
@@ -468,6 +596,7 @@ root.addEventListener('click', async e => {
   if (e.target && e.target.id === 'sharefb') { st.share = null; return render(); }
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.share) { const p = b.dataset.share.split('|'); return doShare(p[0], p[1]); }
+  if (b.dataset.shareimg) return shareResultImage(b.dataset.shareimg);
   if (b.dataset.act === 'share-close') { st.share = null; return render(); }
   if (b.dataset.act === 'welcome-ok') return closeWelcome();
   if (b.dataset.act === 'google') { const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } }); if (error) { st.authMsg = errText(error); render(); } return; }
