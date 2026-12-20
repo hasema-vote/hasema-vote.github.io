@@ -2,6 +2,9 @@ import { S } from './i18n.js';
 const L = ["ar", "en", "es", "ja", "hi", "zh", "ko", "fr", "de", "pt", "ru"];
 const d = (...v) => { const o = {}; L.forEach((k, i) => { o[k] = v[i] != null ? v[i] : v[1]; }); return o; };
 Object.assign(S, {
+  navGames: d("العبنا", "Our games", "Nuestros juegos", "ゲーム", "हमारे गेम", "我们的游戏", "게임", "Nos jeux", "Unsere Spiele", "Nossos jogos", "Наши игры"),
+  supGames: d("ألعابنا", "Our games", "Nuestros juegos", "ゲーム", "हमारे गेम", "我们的游戏", "게임", "Nos jeux", "Unsere Spiele", "Nossos jogos", "Наши игры"),
+  supGamesSub: d("الألعاب اللي بعملها، بتنزل هنا.", "The games I make land here.", "Los juegos que hago aparecen aquí.", "作ったゲームはここに並びます。", "मेरे बनाए गेम यहाँ आते हैं।", "我做的游戏会放在这里。", "내가 만든 게임이 여기에 올라갑니다.", "Les jeux que je crée arrivent ici.", "Meine Spiele erscheinen hier.", "Os jogos que faço ficam aqui.", "Мои игры появляются здесь."),
   navSupport: d("الدعم", "Support", "Ayuda", "サポート", "सहायता", "支持", "지원", "Aide", "Hilfe", "Ajuda", "Помощь"),
   supTitle: d("الدعم", "Support", "Ayuda", "サポート", "सहायता", "支持", "지원", "Aide", "Hilfe", "Ajuda", "Помощь"),
   supIntro: d("اختار اللي محتاجه.", "Pick what you need.", "Elige lo que necesitas.", "必要なものを選んでください。", "जो चाहिए वह चुनें।", "请选择你需要的。", "필요한 항목을 고르세요.", "Choisissez ce dont vous avez besoin.", "Wähle, was du brauchst.", "Escolha o que precisa.", "Выберите, что вам нужно."),
