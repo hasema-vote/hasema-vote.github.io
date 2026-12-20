@@ -188,22 +188,22 @@ html[dir=rtl] .sup-arrow { transform: scaleX(-1); }
    ===================================================================== */
 
 :root, html[data-cmp-theme="dark"]{
-  --j-bg:#0d0f14; --j-card:#141822; --j-chip:#1c2331;
-  --j-ink:#eef1f6; --j-ink-2:#a9b2c2; --j-ink-3:#79839a;
+  --j-bg:#17151a; --j-card:#231f26; --j-chip:#2b262d;
+  --j-ink:#f3eff1; --j-ink-2:#b9b3b6; --j-ink-3:#8d878b;
   --j-line:rgba(255,255,255,.10); --j-line-2:rgba(255,255,255,.16); --j-line-soft:rgba(255,255,255,.07);
-  --j-red:#ff5068; --j-blue:#5f8dff; --j-both:#5b6579;
-  --j-red-bg:rgba(255,80,104,.14); --j-red-ink:#ffd9de;
-  --j-blue-bg:rgba(95,141,255,.14); --j-blue-ink:#d6e2ff;
-  --j-tick:#05070b; --j-on-bg:rgba(255,255,255,.06); --j-vs-edge:#05070b;
+  --j-red:#d62839; --j-blue:#1f5fd1; --j-both:#8d878b;
+  --j-red-bg:rgba(214,40,57,.14); --j-red-ink:#f7d3d7;
+  --j-blue-bg:rgba(31,95,209,.14); --j-blue-ink:#d3ddf5;
+  --j-tick:#17151a; --j-on-bg:rgba(255,255,255,.06); --j-vs-edge:#17151a;
 }
 html[data-cmp-theme="light"]{
-  --j-bg:#f6f3ec; --j-card:#ffffff; --j-chip:#ece9e0;
-  --j-ink:#14171d; --j-ink-2:#4d5563; --j-ink-3:#6d7482;
-  --j-line:rgba(16,19,24,.12); --j-line-2:rgba(16,19,24,.22); --j-line-soft:rgba(16,19,24,.08);
-  --j-red:#e0354d; --j-blue:#3f63e0; --j-both:#9aa3b2;
-  --j-red-bg:rgba(224,53,77,.10); --j-red-ink:#a3233a;
-  --j-blue-bg:rgba(63,99,224,.10); --j-blue-ink:#2b3f96;
-  --j-tick:#ffffff; --j-on-bg:rgba(16,19,24,.05); --j-vs-edge:#f6f3ec;
+  --j-bg:#fbf9fa; --j-card:#ffffff; --j-chip:#efecee;
+  --j-ink:#251f21; --j-ink-2:#6d6469; --j-ink-3:#8b8287;
+  --j-line:rgba(37,31,33,.12); --j-line-2:rgba(37,31,33,.22); --j-line-soft:rgba(37,31,33,.08);
+  --j-red:#d62839; --j-blue:#1f5fd1; --j-both:#9a9296;
+  --j-red-bg:rgba(214,40,57,.10); --j-red-ink:#8e1c27;
+  --j-blue-bg:rgba(31,95,209,.10); --j-blue-ink:#1b3d85;
+  --j-tick:#ffffff; --j-on-bg:rgba(37,31,33,.05); --j-vs-edge:#fbf9fa;
 }
 /* ألوان الأقسام — مكان واحد */
 [data-sec]{--sc:#5f8dff}
