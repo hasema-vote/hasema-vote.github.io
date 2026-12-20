@@ -518,8 +518,9 @@ function gamesPage() {
     </article>`;
   }).join('');
   const teasers = soon.map(g => `<div class="game-soon">
-      <div class="game-soon-art">${g.image ? `<img src="${esc(g.image)}" alt="">` : `<span class="game-soon-ico" aria-hidden="true">${g.icon || '🎮'}</span>`}</div>
-      <span class="game-soon-tag">قريبًا</span>
+      ${g.iconUrl ? `<img class="game-soon-ico" src="${esc(g.iconUrl)}" alt="">` : `<span class="game-soon-ico" aria-hidden="true">${g.icon || '🎮'}</span>`}
+      <b class="game-soon-name">${esc(g.name)}</b>
+      <span class="game-soon-tag"><i aria-hidden="true"></i>قريبًا<i aria-hidden="true"></i></span>
     </div>`).join('');
   return `<h1>العبنا</h1>
   <section class="games-banner">
@@ -622,7 +623,12 @@ function render() {
   const keepScroll = scPrev ? scPrev.scrollTop : 0;
   root.innerHTML = `<div class="scroller">${body}</div>` + botbar(nav) + (r.name === 'credits' ? '' : welcomeBox()) + shareFallbackBox();
   const scNow = root.querySelector('.scroller');
-  if (scNow) { staticTail().forEach(el => scNow.appendChild(el)); if (keepScroll) scNow.scrollTop = keepScroll; }
+  if (scNow) {
+    const tail = staticTail();
+    if (r.name === 'home') { tail.forEach(el => { el.hidden = false; scNow.appendChild(el); }); }
+    else { tail.forEach(el => { el.hidden = true; }); }
+    if (keepScroll) scNow.scrollTop = keepScroll;
+  }
   if (r.name === 'games') setTimeout(refreshGameSizes, 0);
   const vp = location.pathname + (location.hash || '');
   if (vp !== lastView) { lastView = vp; logView(vp); }
