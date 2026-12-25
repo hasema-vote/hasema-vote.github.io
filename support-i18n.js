@@ -6,6 +6,7 @@ Object.assign(S, {
   gamesSub: d("وكل لعبة معاها شرحها. الحكاية كلها تسلية.", "Every game comes with its own description. It is all just for fun.", "Cada juego viene con su descripción. Todo es por diversión.", "どのゲームにも説明がつきます。すべては遊びのためです。", "हर गेम के साथ उसका विवरण भी होगा। यह सब सिर्फ़ मज़े के लिए है।", "每个游戏都带自己的说明。全都是为了好玩。", "게임마다 설명이 함께 있습니다. 그냥 재미로 만든 거예요.", "Chaque jeu vient avec sa description. C'est juste pour le fun.", "Zu jedem Spiel gibt es eine Beschreibung. Alles nur zum Spaß.", "Cada jogo vem com a sua descrição. É tudo por diversão.", "У каждой игры есть описание. Всё это просто для удовольствия."),
   gameSoon: d("قريبًا", "Coming soon", "Pronto", "近日公開", "जल्द आ रहा है", "即将推出", "곧 공개", "Bientôt", "Demnächst", "Em breve", "Скоро"),
   gameMatamna: d("مطعمنا", "Matamna", "Matamna", "マタムナ", "मतमना", "马特姆纳", "마탐나", "Matamna", "Matamna", "Matamna", "Матамна"),
+  gameEtsanab: d("اتنصب عليك", "Etnasab 3aleik", "Etnasab 3aleik", "エトナサブ・アレイク", "एतनसब अलेइक", "埃特纳萨卜·阿莱克", "에트나사브 알레이크", "Etnasab 3aleik", "Etnasab 3aleik", "Etnasab 3aleik", "Этнасаб Алейк"),
   gameDownload: d("نزّل", "Download", "Descargar", "ダウンロード", "डाउनलोड", "下载", "다운로드", "Télécharger", "Herunterladen", "Transferir", "Скачать"),
   gameVersion: d("الإصدار {v}", "Version {v}", "Versión {v}", "バージョン {v}", "संस्करण {v}", "版本 {v}", "버전 {v}", "Version {v}", "Version {v}", "Versão {v}", "Версия {v}"),
   gameBuild: d("بناء {b}", "Build {b}", "Compilación {b}", "ビルド {b}", "बिल्ड {b}", "构建 {b}", "빌드 {b}", "Build {b}", "Build {b}", "Compilação {b}", "Сборка {b}"),
