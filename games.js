@@ -19,14 +19,15 @@ export const GAMES = [
   {
     id: 'etsanab',
     name: 'اتنصب عليك',
-    tagline: 'لعبة جديدة بنجهزها.',
+    nameKey: 'gameEtsanab',
+    tagline: 'لعبة مقالب: بتلعبها مع أصحابك.',
     icon: '🎭',
-    iconUrl: '',
-    version: '',
+    iconUrl: 'games/etn-icon-small.png',
+    version: '1.10',
     build: '',
     sizeMB: null,
     apk: '',
-    published: false,
+    published: true,
     downloadable: false
   }
 ];
