@@ -463,7 +463,7 @@ html.app-shell .botbar{position:static;inset:auto;transform:none;width:auto;bord
 .gb-ico svg{width:24px;height:24px}
 .gb-lead{margin:0 0 8px;font:700 12.5px/1.95 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink)}
 .gb-sub{margin:0;font:500 11.5px/1.9 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink-3)}
-.game-soon{display:flex;align-items:center;gap:14px;margin:0;padding:14px 16px;border:1.5px solid var(--j-line-2);border-radius:16px;background:var(--j-card)}
+.game-soon{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:14px 16px;border:1.5px solid var(--j-line-2);border-radius:16px;background:var(--j-card)}
 .game-soon-ico{width:48px;height:48px;border-radius:14px;display:block;flex:0 0 auto}
 .game-soon-name{font:800 16px/1.3 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:var(--j-ink)}
 .game-soon-tag{display:inline-flex;align-items:center;gap:9px;margin-inline:auto;font:800 13px/1.3 -apple-system,BlinkMacSystemFont,"Cairo","Noto Sans Arabic",sans-serif;color:#f2c14e}
