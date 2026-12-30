@@ -386,12 +386,12 @@ function render() {
     drawGroundLine(ctx, view, [-R, 0, i], [R, 0, i], i === 0 ? 'rgba(120,160,210,.30)' : 'rgba(140,170,210,.10)');
   }
   // ===== المحاور =====
-  drawGroundLine(ctx, view, [0, 0.01, 0], [4.2, 0.01, 0], 'rgba(255,90,90,.95)', 2);
+  drawGroundLine(ctx, view, [0, 0.01, 0], [3.8, 0.01, 0], 'rgba(255,90,90,.95)', 2);
   drawGroundLine(ctx, view, [0, 0, 0], [0, 3.6, 0], 'rgba(61,220,132,.95)', 2);
-  drawGroundLine(ctx, view, [0, 0.01, 0], [0, 0.01, 4.2], 'rgba(78,168,255,.95)', 2);
-  labelAxis(ctx, view, [4.55, 0.15, 0], 'X', '#ff5a5a');
+  drawGroundLine(ctx, view, [0, 0.01, 0], [0, 0.01, 3.8], 'rgba(78,168,255,.95)', 2);
+  labelAxis(ctx, view, [4.05, 0.15, 0], 'X', '#ff5a5a');
   labelAxis(ctx, view, [0, 3.9, 0], 'Y', '#3ddc84');
-  labelAxis(ctx, view, [0, 0.15, 4.55], 'Z', '#4ea8ff');
+  labelAxis(ctx, view, [0, 0.15, 4.05], 'Z', '#4ea8ff');
 
   // ===== المجسمات =====
   const faces = [];
@@ -813,11 +813,30 @@ const LESSONS = [
     { t: 'دوس «مسح».', target: '.tool[data-tool="delete"]', wait: 'tool:delete' },
     { t: 'دلوقتي دوس على الشكل اللي مش عايزه.', target: '#cv', wait: 'delete' }
   ]},
+  { id: 'chair', title: 'مشروع صغير: كرسي', sub: 'استخدم كل اللي اتعلمته', fresh: true, steps: [
+    { t: 'هنبدأ مشهد جديد ونبني كرسي من مكعبات. أول حاجة: دوس «إضافة» واختار «مكعب» — ده هيكون المقعد.', target: '.tool[data-tool="add"]', wait: 'tool:add' },
+    { t: 'دوس على «مكعب» عشان تضيفه.', target: '.shape[data-type="cube"]', wait: 'add' },
+    { t: 'دوس «تكبير» واسحب لفوق شوية، وبعد كده اسحب لتحت عشان تفرده — المقعد لازم يبقى عريض ومسطح.', target: '.tool[data-tool="scale"]', wait: 'scale' },
+    { t: 'دوس «تحريك» واسحب المقعد لفوق شوية عن الأرض (أو دوس «↑ فوق»).', target: '.tool[data-tool="move"]', wait: 'move' },
+    { t: 'دوس «إضافة» واختار مكعب تاني — ده هيبقى رجل من رجلين الكرسي.', target: '.tool[data-tool="add"]', wait: 'tool:add' },
+    { t: 'دوس «مكعب» عشان تضيفه.', target: '.shape[data-type="cube"]', wait: 'add' },
+    { t: 'دوس «تكبير» واسحب لتحت عشان الرجل تبقى رفيعة وصغيرة.', target: '.tool[data-tool="scale"]', wait: 'scale' },
+    { t: 'دوس «تحريك» وحطّ الرجل تحت المقعد من ناحية.', target: '.tool[data-tool="move"]', wait: 'move' },
+    { t: 'دوس «لون» ولوّن الكرسي بلون يعجبك.', target: '.tool[data-tool="color"]', wait: 'color' },
+    { t: 'دوس 💾 عشان تحفظ شغلك. كمّل بقى في «اعمل»: زوّد الرجل التانية وخلّي الكرسي بتاعك.', target: '#btnSave', wait: 'save' }
+  ]},
   { id: 'save', title: 'الحفظ والتصدير', sub: 'شغلك يفضل موجود', steps: [
     { t: 'دوس 💾 اللي فوق — شغلك بيتحفظ على جهازك، ويرجع زي ما هو لما تفتح البرنامج تاني.', target: '#btnSave', wait: 'save' },
     { t: 'والزر ⬇️ بيصدّر صورة من المشهد تقدر تحتفظ بيها أو تبعتها لحد.', target: '#btnExport', wait: 'export' }
   ]}
 ];
+
+// ترتيب الدروس: الحفظ قبل المشروع
+(function orderLessons() {
+  const saveIdx = LESSONS.findIndex(l => l.id === 'save');
+  const chairIdx = LESSONS.findIndex(l => l.id === 'chair');
+  if (saveIdx > chairIdx) { const [sv] = LESSONS.splice(saveIdx, 1); LESSONS.splice(chairIdx, 0, sv); }
+})();
 
 const L = { mode: 'learn', id: null, i: 0, done: {} };
 const AR = '٠١٢٣٤٥٦٧٨٩';
@@ -853,9 +872,15 @@ function showList() {
 
 /* ---------- تشغيل درس ---------- */
 function prepScene(lessonId) {
-  if (!state.objects.length) addObject('cube', true);
+  const ls = LESSONS.find(l => l.id === lessonId);
+  if (ls && ls.fresh) {
+    state.objects = [];
+    state.selectedId = null;
+    state.cam = { yaw: -0.7, pitch: 0.40, dist: 8.5, target: [0, 0.9, 0] };
+  }
+  if (!state.objects.length && !(ls && ls.fresh)) addObject('cube', true);
   if (lessonId === 'delete' && state.objects.length < 2) addObject('sphere', true);
-  if (!selected()) state.selectedId = state.objects[0].id;
+  if (!selected() && state.objects.length) state.selectedId = state.objects[0].id;
   setTool('camera', true);
   requestRender();
 }
