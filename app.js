@@ -19,7 +19,9 @@ try { Promise.resolve(sb.rpc('track_visit', { p_device: did })).catch(() => {});
 const root = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const img = f => `/img/${f}`;
+const img = f => /\.svg$/i.test(f) ? `/img/${f}` : `/img/${f.replace(/\.(jpe?g|png)$/i, '.webp')}`;
+const IMGD = {"ahly":[241,400],"amr":[260,248],"android":[260,248],"barca":[260,263],"basbousa":[260,248],"burger":[260,260],"chocolate":[260,260],"coffee":[260,279],"concert":[260,325],"dbz":[260,248],"efootball":[260,260],"ff":[260,37],"fifa":[260,260],"gta5":[260,224],"gta6":[260,144],"hamo":[260,149],"iphone":[260,124],"kabonga":[260,260],"ketchup":[260,193],"kunafa":[260,260],"laptop":[260,260],"living":[260,347],"mayo":[260,248],"messi":[260,389],"naruto":[260,248],"pc":[260,260],"pizza":[260,260],"ps":[260,143],"pubg":[260,194],"rap":[260,462],"real":[260,350],"ronaldo2":[260,325],"street":[260,462],"summer":[260,260],"tamer":[260,248],"tea":[260,248],"vanilla":[260,260],"winter":[260,352],"xbox":[260,205],"zamalek":[260,360]};
+const imgd = f => IMGD[String(f).split('/').pop().replace(/\.[a-z0-9]+$/i, '')] || null;
 const football = [
   { id: 'messi-ronaldo', a: { key: 'messi', img: img('messi.jpg'), sub: 'argentina' }, b: { key: 'ronaldo', img: img('ronaldo2.jpg'), sub: 'portugal' } },
   { id: 'real-barca', a: { key: 'real', img: img('real.png'), logo: true, sub: 'spain' }, b: { key: 'barca', img: img('barca.png'), logo: true, sub: 'spain' } },
@@ -180,7 +182,7 @@ async function loadResult(cid) {
   if (!error && data) { const o = { a: 0, b: 0, both: 0, none: 0 }; data.forEach(r => { o[r.choice] = Number(r.n); }); st.results[cid] = o; }
 }
 
-const emblem = s => `<span class="cmp-emblem${s.logo ? ' is-logo' : ''}${s.wide ? ' is-wide' : ''}${s.big ? ' is-big' : ''}${s.fit === 'contain' ? ' is-contain' : ''}">${s.img ? `<img src="${s.img}" alt="${esc(nm(s))}"${s.pos ? ` style="object-position:${s.pos}"` : ''}>` : ''}</span>`;
+const emblem = s => { const d = s.img ? imgd(s.img) : null; return `<span class="cmp-emblem${s.logo ? ' is-logo' : ''}${s.wide ? ' is-wide' : ''}${s.big ? ' is-big' : ''}${s.fit === 'contain' ? ' is-contain' : ''}">${s.img ? `<img src="${s.img}" alt="${esc(nm(s))}"${d ? ` width="${d[0]}" height="${d[1]}"` : ''} loading="lazy" decoding="async"${s.pos ? ` style="object-position:${s.pos}"` : ''}>` : ''}</span>`; };
 const sideOf = (c, s, tone, on) => `<a class="cmp-side cmp-${tone}${on ? ' is-on' : ''}" href="/c/${encodeURIComponent(c.id)}/"><span class="cmp-emblem-wrap">${emblem(s)}${on ? `<span class="cmp-tick" aria-hidden="true">✓</span>` : ''}</span><span class="cmp-name">${esc(nm(s))}</span>${s.sub ? `<span class="cmp-sub">${esc(n(s.sub))}</span>` : ''}</a>`;
 function splitBar(r) {
   const ab = r.a + r.b;
