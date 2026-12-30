@@ -75,7 +75,10 @@
     flex:0 0 auto;cursor:pointer;}
   .sw.sel{border-color:#fff;transform:scale(1.12);}
   .nud{flex:0 0 auto;border:1px solid var(--line);background:var(--panel2);color:var(--txt);
-    border-radius:10px;padding:8px 12px;font-size:13px;font-family:inherit;cursor:pointer;}
+    border-radius:10px;padding:8px 12px;font-size:13px;font-family:inherit;cursor:pointer;
+    display:flex;align-items:center;gap:4px;}
+  .nud svg{width:15px;height:15px;}
+  .lesson .num svg{width:14px;height:14px;}
   .shape{flex:0 0 auto;border:1px solid var(--line);background:var(--panel2);color:var(--txt);
     border-radius:12px;padding:6px 10px;font-size:12px;font-family:inherit;display:flex;
     flex-direction:column;align-items:center;gap:2px;min-width:62px;cursor:pointer;}
@@ -506,7 +509,7 @@ const SHAPE_ICON = {
 };
 const TOOL_TIPS = {
   add: 'اختار الشكل اللي عايز تضيفه.',
-  move: 'اسحب على الأرض، و↑↓ للارتفاع.',
+  move: 'اسحب على الأرض، وزرار فوق وتحت للارتفاع.',
   rotate: 'اسحب: يمين وشمال لف، وفوق وتحت ميل.',
   scale: 'اسحب لفوق يكبّر، ولتحت يصغّر.',
   color: 'اختار الشكل الأول، وبعدين اللون.',
@@ -587,10 +590,12 @@ function buildSubbar() {
   }
   if (t === 'move') {
     const up = document.createElement('button');
-    up.className = 'nud'; up.dataset.act = 'up'; up.textContent = '↑ فوق';
+    up.className = 'nud'; up.dataset.act = 'up';
+    up.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>فوق';
     up.onclick = () => { const o = selected(); if (!o) return needSelect(); o.pos[1] = clamp(o.pos[1] + 0.25, o.mesh.base * o.scl, 8); requestRender(); markDirty(); fire('raise'); };
     const dn = document.createElement('button');
-    dn.className = 'nud'; dn.dataset.act = 'down'; dn.textContent = '↓ تحت';
+    dn.className = 'nud'; dn.dataset.act = 'down';
+    dn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>تحت';
     dn.onclick = () => { const o = selected(); if (!o) return needSelect(); o.pos[1] = clamp(o.pos[1] - 0.25, o.mesh.base * o.scl, 8); requestRender(); markDirty(); fire('lower'); };
     bar.appendChild(up); bar.appendChild(dn);
     bar.appendChild(note(TOOL_TIPS.move));
@@ -645,7 +650,7 @@ function saveScene(quiet) {
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
     state.dirty = false;
-    if (!quiet) { toast('اتحفظ ✓'); fire('save'); }
+    if (!quiet) { toast('اتحفظ'); fire('save'); }
     return true;
   } catch (e) {
     if (!quiet) toast('مش قادر أحفظ هنا', true);
@@ -681,7 +686,7 @@ function exportPng() {
       a.href = url; a.download = 'mizo-3d.png';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
-      toast('اتصدّرت صورة ✓');
+      toast('اتصدّرت صورة');
     }, 'image/png');
   } catch (e) { toast('التصدير مش شغال هنا', true); }
   fire('export');
@@ -791,7 +796,7 @@ const LESSONS = [
   { id: 'move', title: 'التحريك', sub: 'على المحاور X و Z و Y', steps: [
     { t: 'دوس على زرار «تحريك» اللي بيلمع.', target: '.tool[data-tool="move"]', wait: 'tool:move' },
     { t: 'دلوقتي اسحب المكعب على الأرض: يمين وشمال = X، وقدام وورا = Z.', target: '#cv', wait: 'move', gesture: true },
-    { t: 'عشان ترفعه عن الأرض، دوس «↑ فوق». المحور الأخضر Y هو اللي فوق وتحت.', target: '.nud[data-act="up"]', wait: 'raise' }
+    { t: 'عشان ترفعه عن الأرض، دوس زرار «فوق». المحور الأخضر Y هو اللي فوق وتحت.', target: '.nud[data-act="up"]', wait: 'raise' }
   ]},
   { id: 'rotate', title: 'التدوير', sub: 'الشكل يلف حوالين نفسه', steps: [
     { t: 'دوس «تدوير».', target: '.tool[data-tool="rotate"]', wait: 'tool:rotate' },
@@ -817,17 +822,17 @@ const LESSONS = [
     { t: 'هنبدأ مشهد جديد ونبني كرسي من مكعبات. أول حاجة: دوس «إضافة» واختار «مكعب» — ده هيكون المقعد.', target: '.tool[data-tool="add"]', wait: 'tool:add' },
     { t: 'دوس على «مكعب» عشان تضيفه.', target: '.shape[data-type="cube"]', wait: 'add' },
     { t: 'دوس «تكبير» واسحب لفوق شوية، وبعد كده اسحب لتحت عشان تفرده — المقعد لازم يبقى عريض ومسطح.', target: '.tool[data-tool="scale"]', wait: 'scale' },
-    { t: 'دوس «تحريك» واسحب المقعد لفوق شوية عن الأرض (أو دوس «↑ فوق»).', target: '.tool[data-tool="move"]', wait: 'move' },
+    { t: 'دوس «تحريك» واسحب المقعد لفوق شوية عن الأرض (أو دوس زرار «فوق»).', target: '.tool[data-tool="move"]', wait: 'move' },
     { t: 'دوس «إضافة» واختار مكعب تاني — ده هيبقى رجل من رجلين الكرسي.', target: '.tool[data-tool="add"]', wait: 'tool:add' },
     { t: 'دوس «مكعب» عشان تضيفه.', target: '.shape[data-type="cube"]', wait: 'add' },
     { t: 'دوس «تكبير» واسحب لتحت عشان الرجل تبقى رفيعة وصغيرة.', target: '.tool[data-tool="scale"]', wait: 'scale' },
     { t: 'دوس «تحريك» وحطّ الرجل تحت المقعد من ناحية.', target: '.tool[data-tool="move"]', wait: 'move' },
     { t: 'دوس «لون» ولوّن الكرسي بلون يعجبك.', target: '.tool[data-tool="color"]', wait: 'color' },
-    { t: 'دوس 💾 عشان تحفظ شغلك. كمّل بقى في «اعمل»: زوّد الرجل التانية وخلّي الكرسي بتاعك.', target: '#btnSave', wait: 'save' }
+    { t: 'دوس زرار الحفظ اللي فوق عشان تحفظ شغلك. كمّل بقى في «اعمل»: زوّد الرجل التانية وخلّي الكرسي بتاعك.', target: '#btnSave', wait: 'save' }
   ]},
   { id: 'save', title: 'الحفظ والتصدير', sub: 'شغلك يفضل موجود', steps: [
-    { t: 'دوس 💾 اللي فوق — شغلك بيتحفظ على جهازك، ويرجع زي ما هو لما تفتح البرنامج تاني.', target: '#btnSave', wait: 'save' },
-    { t: 'والزر ⬇️ بيصدّر صورة من المشهد تقدر تحتفظ بيها أو تبعتها لحد.', target: '#btnExport', wait: 'export' }
+    { t: 'دوس زرار الحفظ اللي فوق (اللي شكله زي الفلوبي) — شغلك بيتحفظ على جهازك، ويرجع زي ما هو لما تفتح البرنامج تاني.', target: '#btnSave', wait: 'save' },
+    { t: 'وزرار التصدير اللي جنبه (السهم اللي تحت) بيصدّر صورة من المشهد تقدر تحتفظ بيها أو تبعتها لحد.', target: '#btnExport', wait: 'export' }
   ]}
 ];
 
@@ -855,7 +860,7 @@ function renderList() {
     b.className = 'lesson' + (L.done[ls.id] ? ' done' : '');
     b.dataset.lesson = ls.id;
     b.innerHTML =
-      '<span class="num">' + (L.done[ls.id] ? '✓' : arNum(i + 1)) + '</span>' +
+      '<span class="num">' + (L.done[ls.id] ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"/></svg>' : arNum(i + 1)) + '</span>' +
       '<span class="lbl"><b>' + ls.title + '</b><span>' + ls.sub + '</span></span>' +
       '<span class="go">‹</span>';
     b.addEventListener('click', () => startLesson(ls.id));
@@ -919,7 +924,7 @@ function stepDone(silent) {
     L.done[ls.id] = true;
     persistLessons();
     showList();
-    toast('خلصت درس «' + ls.title + '» ✓');
+    toast('خلصت درس «' + ls.title + '»');
   } else {
     showStep();
   }
