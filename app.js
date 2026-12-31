@@ -115,7 +115,7 @@ const st = {
   theme: localStorage.getItem('theme.v1') || 'system',
   pref: localStorage.getItem('lang.v1') || 'auto',
   langOpen: false, email: '', pass: '',
-  welcome: (() => { try { if (/bot\b|crawler|spider|slurp|facebookexternalhit|googlebot|bingbot|yandex|baiduspider|duckduckbot|applebot|petalbot|headlesschrome/i.test(navigator.userAgent || '')) return false; return localStorage.getItem('welcome.v1') !== '1'; } catch (e) { return true; } })(),
+  welcome: (() => { try { if (/bot\b|crawler|spider|slurp|facebookexternalhit|googlebot|bingbot|yandex|baiduspider|duckduckbot|applebot|petalbot|headlesschrome|google-inspectiontool/i.test(navigator.userAgent || '')) return false; return localStorage.getItem('welcome.v1') !== '1'; } catch (e) { return true; } })(),
   share: null,
 };
 const closeWelcome = () => { st.welcome = false; try { localStorage.setItem('welcome.v1', '1'); } catch (e) {} render(); };
